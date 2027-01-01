@@ -101,9 +101,9 @@ func _main(s: BabDasar, dt: float) -> void:
 			if g.keadaan == Penjaga.KEJAR: dikejar = true
 	# sengaja tertangkap sekali per bab
 	if arg.has("tangkap") and musuh and not sudah_tangkap.has(Permainan.bab) and not s.get("tanpa_tangkap"):
-		_ke(s, musuh.global_position, true, dt, false)
-		if Permainan.jumlah_tertangkap > tertangkap: pass
-		return
+		# hanya kalau penjaganya memang bisa dicapai (bukan di balik pagar)
+		var r := s._kisi.get_point_path(s._sel(p), s._sel(musuh.global_position), true) if s._kisi else PackedVector2Array()
+		if r.size() and r[-1].distance_to(Vector2(musuh.global_position.x, musuh.global_position.z)) < 2.5: _ke(s, musuh.global_position, true, dt, false); return
 	var tuju = s.sasaran; var aksi := s.sasaran_aksi
 	if not dikejar and not s.uji_lari:
 		for i in s.interaksi:

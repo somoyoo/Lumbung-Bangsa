@@ -84,10 +84,10 @@ func _process(dt: float) -> void:
 
 func kolong() -> void:
 	adegan(); _suasana(true); Hud.gelap(1, 0); pemain.senter_nyala = false; Suara.musik("m_gelap", -10); Suara.latar("truk", -4)
-	pemain.taruh(Vector3(3.4, 0, 15.2), PI); bar.gaya = "gantung"; bar.takut = .6; bar.langsung()
+	pemain.taruh(Vector3(3.4, 0, 14.9), 0); bar.gaya = "gantung"; bar.takut = .6; bar.toleh = .8; bar.langsung()
 	# di kolong truk yang melaju: lampu jalan lewat satu per satu
 	var lj := bg.lampu(Vector3(-4, .5, 12.6), "ffc98a", 3.0, 5.0); var tj := create_tween().set_loops(); tj.tween_property(lj, "position:x", 10.0, 1.5).from(-4.0)
-	potong(Vector3(4.55, .30, 13.5), Vector3(3.35, .40, 15.0), 48, 2.4); Hud.gelap(0, .8); await ucap("ep14_01_bara"); Suara.efek("tetes", 2); await ucap("ep14_03_bara"); await Hud.gelap(1, .4); tj.kill(); lj.queue_free(); pemain.taruh(Vector3(3.4, 0, 14.9), PI); bar.gaya = "tiarap"; bar.langsung()
+	potong(Vector3(4.75, .42, 15.0), Vector3(3.3, .48, 15.25), 46, 2.4); Hud.gelap(0, .8); await ucap("ep14_01_bara"); Suara.efek("tetes", 2); await ucap("ep14_03_bara"); await Hud.gelap(1, .4); tj.kill(); lj.queue_free(); pemain.taruh(Vector3(3.4, 0, 14.9), PI); bar.gaya = "tiarap"; bar.toleh = 0; bar.langsung()
 	Suara.latar_henti("truk"); Suara.efek("pintu_besi", -6)
 	potong(Vector3(13.5, 3.2, 19.5), Vector3(1, 1.4, 6), 52, .6); geser(Vector3(12.6, 2.6, 18.6), Vector3(3, 1.4, 11), 46, 7); Hud.gelap(0, 1.2); await ucap("ep14_05_bara")
 	for q in [[9.0, 11.4, -1.9], [-2.0, 10.6, 1.2]]: var g := Orang.buat("garuda", 1.04); add_child(g); g.position = Vector3(q[0], 0, q[1]); g.rotation.y = q[2]; g.gaya = "jaga"; g.pegang(Bangun.benda("bedil"), "chest", Vector3(-.02, -.02, .235), Vector3(.10, -.10, 0)); g.langsung(); tokoh.append(g)
@@ -102,8 +102,8 @@ func kolong() -> void:
 	perintah("Foto wajahnya. Kilat dimatikan"); potong(Vector3(3.5, .55, 13.4), Vector3(4.7, 1.50, 10.8), 32, .5); await tekan("kilat", "Foto Sangkala"); perintah(""); Suara.efek("ketuk", -14); await bukti(11, "Kolonel Sangkala. Dia selalu bersiul.", true, false)
 	# kita hanya mendengar
 	potong(Vector3(3.72, .32, 12.75), Vector3(3.4, .30, 13.85), 40, .6); bar.takut = 1; geser(Vector3(3.62, .31, 13.0), Vector3(3.4, .33, 13.85), 24, 11); Suara.latar("jantung", -8); await jeda(1.2); Suara.efek("gergaji", -2); await ucap("ep14_12_bara"); await jeda(1.0); siul.stop(); Suara.latar_henti("jantung"); Suara.efek("karung", -4); await jeda(1.2)
-	await ucap("ep14_13_bara"); pem.visible = false; kr.visible = false; await Hud.gelap(1, .1); s.position = Vector3(3.9, 0, 12.6); s.rotation.y = 0; s.gaya = "berlutut"; s.langsung(); bar.visible = false
-	await jeda(.5); potong(Vector3(3.5, .36, 15.9), Vector3(3.9, .66, 12.7), 46, .6); Hud.gelap(0, .2); Suara.efek("kejut", -4); await ucap("ep15_01_bara"); bar.visible = true; await Hud.gelap(1, .4)
+	await ucap("ep14_13_bara"); pem.visible = false; kr.visible = false; await Hud.gelap(1, .1); s.position = Vector3(3.7, 0, 9.9); s.rotation.y = 0; gg.visible = false; var ls := bg.lampu(Vector3(4.0, .9, 10.8), "fff0d0", 2.0, 4.5);  s.gaya = "berlutut"; s.langsung(); bar.visible = false
+	await jeda(.5); potong(Vector3(3.5, .24, 15.9), Vector3(3.7, .86, 9.9), 27, .6); Hud.gelap(0, .2); Suara.efek("kejut", -4); await ucap("ep15_01_bara"); await Hud.gelap(1, .4); ls.queue_free(); bar.visible = true
 
 func _pasukan() -> void:
 	for t in tokoh: t.queue_free()
