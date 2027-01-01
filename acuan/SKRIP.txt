@@ -1,0 +1,355 @@
+LUMBUNG BANGSA (GAME)
+BAGIAN 1: NASI KOTAK MERAH
+Draf 1, 1 Januari 2027. Cerita fiksi. Diambil dari episode 1-15, dipadatkan untuk dimainkan.
+
+Perkiraan waktu main: 50-60 menit.
+
+
+==================================================
+ATURAN MAIN (berlaku di semua bab)
+==================================================
+
+Gerak        : jalan, tidak terdengar
+Tahan Shift  : lari, cepat tapi penjaga mendengar
+E            : periksa, ambil, buka
+F            : kilat kamera, 3 kali pakai tiap bab
+
+Jongkok di balik benda terjadi otomatis.
+Ikon mata: kosong = aman, kuning = dicurigai, merah = ketahuan.
+Bara tidak bisa membunuh. Dia wartawan, bukan tentara.
+Kalau tertangkap: layar hitam, lalu mulai lagi dari ruangan terakhir.
+
+TUJUAN BESAR PEMAIN: kumpulkan 12 bukti dan temukan jejak Lintang.
+
+
+==================================================
+PROLOG: NASI KOTAK GRATIS            (6 menit)
+==================================================
+Tempat : rumah kecil Bara dan Lintang, Kampung Lirih. Sore, hujan.
+Fungsi : mengenalkan kakak-adik ini, dan mengajari semua tombol tanpa terasa.
+
+LAYAR HITAM. Suara hujan di atap seng. Suara TV pelan.
+
+  PENYIAR TVN (TV)
+  Program Makan Bergizi Abadi hari ini menjangkau sepuluh juta anak Nusaraya.
+
+Gambar terbuka. Bara duduk di meja makan. Lintang masuk, seragamnya basah,
+jepit bintang kuning di rambutnya. Dia menaruh nasi kotak di meja.
+
+  LINTANG
+  Kak! Jatahku aku bawa pulang. Kita makan berdua.
+
+  BARA
+  Kamu sudah makan?
+
+  LINTANG
+  Sudah.
+
+  BARA
+  Perutmu bunyi.
+
+  LINTANG
+  ...Makanya berdua.
+
+>> PEMAIN MENGENDALIKAN BARA.
+   TUJUAN: Ambil dua piring.
+   (Belajar gerak dan tombol E. Di rumah bisa diperiksa, tidak wajib:)
+
+   - Foto keluarga : "Ayah. Sepuluh tahun lalu dia berangkat kerja. Belum pulang sampai sekarang."
+   - Kamera tua    : "Punya Ayah. Masih bisa dipakai, asal dipukul dulu."
+   - TV            : "Jenderal lagi. Salurannya dua puluh. Isinya dia semua."
+   - Kamar Lintang : poster universitas. "Jurusan kedokteran. Dia serius."
+
+Bara menaruh piring. Lintang membuka kotak. Dia berhenti tersenyum.
+
+  LINTANG
+  Kak... ini jari. Jari beneran.
+
+Kamera mendekat ke nasi. Ada jari. Masih bercincin.
+
+   TUJUAN: Foto isi kotaknya.
+   (Belajar tombol F. Kilat kamera menyala. Gambar membeku jadi foto.)
+
+   >> BUKTI 1 DARI 12: CINCIN DI DALAM NASI
+
+  BARA
+  Jangan diunggah, Lin.
+
+Bunyi kirim dari HP Lintang.
+
+  LINTANG
+  ...Telat.
+
+WAKTU MELOMPAT. Malam. Seluruh kampung padam. Hanya TV mereka yang menyala.
+
+  JENDERAL (TV)
+  Tidak ada satu pun anak Nusaraya yang kelaparan!
+
+Tok. Tok. Tok. Tiga ketukan. Pelan.
+
+   TUJUAN: Lihat siapa di pintu.
+   (Pemain berjalan sendiri ke pintu. Sengaja dibuat lambat. Dari celah terlihat
+    topeng tengkorak garuda, diam, menatap lurus ke celah itu.)
+
+  GARUDA HITAM
+  Atas nama Bapak Bangsa. Penyebar hoaks, ikut kami.
+
+Pintu jebol. Bara menerjang. Popor senapan menghantam pelipisnya.
+Layar miring. Pemain melihat dari lantai, hanya bisa menoleh.
+
+Lintang diseret. Kukunya mencakar lantai.
+
+  LINTANG
+  Kak! Cincinnya, Kak! Lihat cincinnya!
+
+Lalu sepi. Hujan lagi.
+
+   TUJUAN: Bangun.
+   (Tekan E tiga kali. Makin lama makin berat.)
+
+Bara merangkak ke meja. Jari itu masih di sana.
+
+   TUJUAN: Lihat cincinnya.
+
+Di bagian dalam cincin ada ukiran: DARSA.
+
+  BARA
+  Itu nama ayahku.
+
+Di dasar kotak ada tulisan kecil: Diproduksi oleh Lumbung Bangsa.
+
+  BARA (suara hati)
+  Adikku diculik negara. Namaku Bara.
+  Dan aku akan menemukan siapa yang memasak ayahku.
+
+JUDUL MUNCUL: LUMBUNG BANGSA
+
+
+==================================================
+BAB 1: SURAT SUKARELA                (6 menit)
+==================================================
+Tempat : kantor polisi, pagi. Lalu kampung, malam.
+Fungsi : menunjukkan tidak ada yang bisa dimintai tolong.
+
+Videonya sudah hilang dari internet. Foto akun Bara berganti jadi wajah Jenderal.
+
+Ruang lapor. Polisi tersenyum dan menyodorkan kertas.
+
+  POLISI
+  Adiknya kabur sama pacar, Mas. Biasa, anak muda. Tanda tangan di sini.
+
+  BARA
+  Adikku belum pernah pacaran, Pak.
+
+  POLISI
+  Nah, itu. Makanya kabur.
+
+Di belakang meja ada karung beras. Karung itu bergerak.
+
+   PILIHAN PEMAIN:
+   [1] Tanya soal karung itu
+   [2] Diam
+
+   [1] POLISI: "Tikus, Mas. Kantor tua." Dia menendangnya. Dua kali. Karungnya diam.
+   [2] Karungnya bergerak lagi. Polisi menendangnya sambil terus tersenyum.
+   Dua-duanya berakhir sama. Darah merembes ke ubin putih.
+
+  POLISI
+  Tanda tangan, atau Mas ikut masuk karung.
+
+   TUJUAN: Tanda tangan.
+   (Pemain menekan E. Tangan Bara gemetar. Dia menulis nama palsu.)
+
+Polisi menoleh mengambil stempel.
+
+   TUJUAN: Foto tulisan di karung, sebelum dia berbalik.
+   (Waktu 8 detik. Ini pertama kali pemain merasakan dikejar waktu.)
+
+   >> BUKTI 2 DARI 12: KARUNG KANTOR POLISI
+      Tulisannya: GUDANG BALAI KOTA. BARANG SITAAN.
+
+MALAM. Kampung Lirih. Semua tetangga berdiri di depan rumah, memegang HP,
+menatap Bara. Di layar HP mereka: wajahnya. Hadiah lima juta.
+
+   TUJUAN: Keluar dari kampung.
+   (Jalan pelan lewat belakang rumah. Kalau lari, mereka menoleh bersamaan.
+    Kilat kamera belum diperlukan. Bagian ini pendek, sekitar 2 menit.)
+
+
+==================================================
+BAB 2: GUDANG SEPATU                 (10 menit)
+      >> INI YANG DIBUAT PERTAMA UNTUK UJI COBA <<
+==================================================
+Tempat : gudang balai kota, tengah malam.
+Fungsi : bab pertama yang penuh. Jelajah, sembunyi, ketahuan, lari.
+
+Bara masuk lewat pintu samping. Senter menyala.
+Cahayanya naik pelan di atas gunungan sepatu. Sampai ke langit-langit.
+
+  BARA (suara hati)
+  Ratusan pasang sepatu.
+  Kata orang, gudang barang sitaan. Tapi isinya cuma sepatu.
+
+-- BAGIAN A: SENDIRIAN (3 menit) --
+   TUJUAN: Cari jejak Lintang.
+   Belum ada musuh. Pemain bebas melihat-lihat. Yang bisa diperiksa:
+
+   - Sepatu kerja    : "Masih ada debu semen di solnya."
+   - Sepatu bayi     : Bara tidak berkata apa-apa.
+   - Sandal jepit    : nama ditulis spidol. PAK DARMO.
+                       >> BUKTI 4 DARI 12 (boleh terlewat)
+   - Poster DICARI   : wajah Bara. "Fotonya jelek."
+
+-- BAGIAN B: MENEMUKANNYA (2 menit) --
+Di kaki gunungan, ada sepatu hitam bertali putih.
+Jepit bintang kuning tersangkut di talinya.
+
+   TUJUAN: Periksa.
+   (Sepatu diputar di tangan. Di dalamnya ada kaus kaki. Darahnya sudah kering.)
+
+  BARA
+  Punya Lintang.
+
+   >> BUKTI 3 DARI 12: SEPATU LINTANG
+
+Lampu di ujung gudang menyala. Pintu besi digeser.
+
+  GARUDA HITAM
+  Siapa di sana?
+
+-- BAGIAN C: SEMBUNYI (3 menit) --
+   TUJUAN: Jangan sampai terlihat. Keluar lewat pintu depan.
+   Satu penjaga berkeliling, senternya menyapu. Ada tiga tempat sembunyi:
+   peti kayu, rak kardus, gunungan sepatu.
+   Di tengah jalan, penjaga menendang gunungan. Satu sepatu menggelinding
+   ke dekat Bara. Di dalamnya masih ada kaki. Bara menggigit lengannya sendiri.
+
+-- BAGIAN D: LARI (1-2 menit) --
+   Dekat pintu, HP Bara berdering. Nomor tanpa nama. (Selalu terjadi.)
+   KETAHUAN. Pemain memakai kilat kamera, penjaga terhuyung, lalu lari.
+
+Di luar, hujan. Bara menggenggam jepit itu.
+
+  BARA (suara hati)
+  Aku janji. Aku kembalikan ke kepalanya sendiri.
+
+
+==================================================
+BAB 3: DAPUR JAM TIGA PAGI           (10 menit)
+==================================================
+Tempat : dapur pusat Makan Bergizi Abadi.
+Musuh  : 2 Garuda Hitam dan para juru masak yang selalu menunduk.
+Baru   : uap panci menutupi pandangan. Bagus untuk sembunyi, dan untuk mereka.
+
+- Bara memanjat pagar. Truk tanpa pelat menurunkan karung basah.
+  >> BUKTI 5: TRUK TANPA PELAT
+- Nyonya Purbasari, kebaya merah, sendok sayur emas:
+  "Cepat. Jam enam semua sudah harus jadi nasi kotak."
+- Seorang juru masak tua menangkap Bara. Pemain mengira ini kalah.
+  Ternyata dia menutup mulut Bara dan menariknya ke balik tong.
+  Dia membuka mulut. Tidak ada lidah.
+- Dia mengukir dua kata di lengannya: PULAU SUNYI.
+  >> BUKTI 6: DUA KATA DI LENGAN
+- Peluru menembus kepalanya. Kejaran pertama yang panjang, lewat lantai licin.
+
+Kalimat penutup:
+  BARA: Aku belum tahu, itu nama neraka.
+
+
+==================================================
+BAB 4: KAMPUNG TERSENYUM             (10 menit)
+==================================================
+Tempat : Kampung Lirih, malam. Semua TV menyala sendiri.
+Musuh  : warga yang tersenyum.
+Baru   : mereka TIDAK menyerang selama Bara berjalan. Kalau dia lari, semuanya
+         menoleh. Kilat kamera tidak mempan, karena mereka tidak berkedip.
+
+- Bara pulang mengambil barang Ayah. Pak Darmo tetangga sebelah sudah hilang.
+  Pemain yang menemukan sandalnya di gudang akan mengerti lebih dulu.
+- >> BUKTI 7: TV YANG MENYALA TANPA KABEL
+- Bu Sari tersenyum sejak makan siang. Anaknya menarik-narik bajunya.
+  BU SARI: "Makan, Nak. Makan nasi Bapak Bangsa."
+- TUJUAN: Bawa anak itu keluar. Dia berjalan pelan dan takut gelap.
+  Pemain harus sabar. Ini inti babnya.
+- >> BUKTI 8: SISA NASI BU SARI
+- Dari setiap rumah terdengar: "Hidup Bapak Bangsa."
+
+Ini bab tanpa kejaran. Tegangnya dari keharusan berjalan pelan.
+
+
+==================================================
+BAB 5: YANG DI BAWAH SELOKAN         (6 menit)
+==================================================
+Tempat : gorong-gorong, lalu kuburan tanpa nama.
+Musuh  : makhluk berkaki banyak, memakai seragam SMA.
+Baru   : kejaran penuh. Kilat kamera membuatnya berhenti 2 detik.
+
+- Papan nama di dadanya: RINA KARTIKA. Teman sekelas Lintang.
+  >> BUKTI 9: PAPAN NAMA RINA
+- Di ujung kejaran, makhluk itu menindih Bara. Lalu berhenti.
+  Suaranya suara anak perempuan: "Tolong..."
+  Dia mundur sendiri ke air.
+- Bara keluar di kuburan. Ratusan gundukan, tidak ada nisan bernama.
+  >> BUKTI 10: KUBURAN TANPA NAMA
+- Mbah Ratri, mengunyah sirih: "Kamu berdiri di atas kepala orang, Nak."
+- Kembang, hantu aktivis: "Adikmu masih hidup. Ikuti truk dagingnya, Bara.
+  Truk itu tidak pernah kembali kosong."
+
+
+==================================================
+BAB 6: PELABUHAN TANPA NAMA          (10 menit)
+==================================================
+Tempat : pelabuhan berpagar kawat, menjelang subuh.
+Musuh  : 4 Garuda Hitam dan Kolonel Sangkala.
+Baru   : Sangkala tidak bisa dibutakan. Kalau siulannya terdengar, sembunyi.
+
+- Bara tiba di kolong truk daging.
+- Seorang pemuda jatuh dari karung: "Tolong aku!" Sangkala datang, bersiul.
+  Gergaji kecil. Kamera beralih ke wajah Bara. Kita hanya mendengar.
+  >> BUKTI 11: FOTO SANGKALA
+- TUJUAN: Masuk ke kantor pelabuhan.
+- Map merah. Halaman tujuh. Nomor dua ratus dua belas.
+
+     LINTANG DARSA. 17 TAHUN. KELAS A.
+     Catatan tangan: Kebal. Jangan dimasak.
+
+  >> BUKTI 12: DAFTAR MUATAN
+
+  SANGKALA (di belakangnya)
+  Kau suka membaca, wartawan?
+
+- Pemain hanya punya satu pilihan: jendela. Bara melompat ke laut.
+
+PENUTUP
+Bawah air. Gelap. Kertas di tangannya perlahan luntur, tinggal dua kata: PULAU SUNYI.
+Bara membuka genggaman yang lain. Jepit bintang kuning itu masih ada.
+
+  BARA (suara hati)
+  Dia masih hidup.
+
+LAYAR HITAM. Jumlah bukti yang ditemukan pemain ditampilkan.
+Kalau 12 dari 12: muncul satu adegan tambahan. Ruangan putih. Lintang duduk di lantai,
+tanpa jepitnya, menghitung dengan goresan di dinding.
+
+  LINTANG
+  Kakakku pasti datang.
+
+
+==================================================
+CATATAN PEMBUATAN
+==================================================
+
+Perubahan dari seri:
+- Bara tidak membunuh siapa pun di Bagian 1. Di seri, dia memukul Bu Sari dan
+  membuat seorang prajurit tewas. Di game, rasa takut lebih kuat kalau dia tidak berdaya.
+- Episode 10 dan 11 (rumah dibakar, buronan 50 juta) dilewati supaya alurnya rapat.
+- Kedatangan Kembang dipindah ke akhir Bab 5.
+
+Urutan pembuatan:
+1. Bab 2 bagian A-D, satu ruangan (uji coba)
+2. Prolog
+3. Bab 1, lalu Bab 3 dan seterusnya
+
+Yang belum diputuskan:
+- Tingkat darah: penuh seperti serinya, atau ditahan dan lebih banyak disiratkan?
+- Suara: semua dialog bersuara AI, atau hanya kalimat penting?

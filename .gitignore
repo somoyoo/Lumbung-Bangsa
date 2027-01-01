@@ -1,0 +1,7 @@
+.godot/
+*.tmp
+*.zip
+*.tpz
+build/
+node_modules
+__pycache__/
