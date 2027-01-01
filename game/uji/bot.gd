@@ -103,6 +103,7 @@ func _main(s: BabDasar, dt: float) -> void:
 	if not dikejar and not s.uji_lari:
 		for i in s.interaksi:
 			if is_instance_valid(i) and i.nyala and i.no_bukti > 0 and not Permainan.bukti[i.no_bukti - 1]: tuju = i.global_position; aksi = "E"
+	if s.teman and s.teman.global_position.distance_to(p) > 2.9: tuju = s.teman.global_position; aksi = ""
 	if tuju == null: lepas(); return
 	var i := s.terdekat()
 	if aksi != "" and i and i.global_position.distance_to(tuju) < .3:

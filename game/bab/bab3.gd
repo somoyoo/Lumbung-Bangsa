@@ -15,7 +15,7 @@ var _tegur := 0.0
 func bagian() -> Array: return [pagar, intip, dapur, tong, kejaran]
 
 func bangun() -> void:
-	bar = pemain.orang; kam.far = 60; bg.PETAK = 14.0
+	bar = pemain.orang; kam.far = 60; bg.PETAK = 20.0
 	_halaman(); _dapur(); _lorong()
 	siapkan_kisi(Rect2(-14, -26, 40, 56), .5)
 	hj = hujan(380, 8.0); hj.material_override.set_shader_parameter("batas_z", -999.0); hj.visible = false
@@ -32,9 +32,9 @@ func _halaman() -> void:
 	# dinding depan dapur
 	b.papan("papan_dapur.jpg", Vector3(1.5, 4.1, 8.13), Vector2(5.2, 1.3)); b.papan("bapak.jpg", Vector3(-9.4, 2.6, 8.13), Vector2(1.1, 1.4))
 	truk = Alat.truk(self, Vector3(6.4, 0, 12.8), PI / 2); b.solid(AABB(Vector3(3.0, 0, 11.7), Vector3(6.5, 2.5, 2.2)))
-	for i in 5: var k := Alat.karung(Color("8a5f50") if i % 2 else Color("a08a6a"), .9, i + 2); add_child(k); k.position = Vector3(1.9 - .5 * (i % 2), .30, 11.9 + i * .52); k.rotation = Vector3(0, i * 1.7, 1.45)
+	for i in 5: Alat.karung_tetap(b, Vector3(1.9 - .5 * (i % 2), .30, 11.9 + i * .52), Vector3(0, i * 1.7, 1.45), Color("8a5f50") if i % 2 else Color("a08a6a"), .9, i + 2)
 	b.solid(AABB(Vector3(1.0, 0, 11.5), Vector3(1.6, .6, 2.8)))
-	noda(Vector3(1.6, .015, 13.2), 3.0); noda(Vector3(.4, .015, 12.1), 1.4)
+	b.noda(Vector3(1.6, .015, 13.2), 3.0); b.noda(Vector3(.4, .015, 12.1), 1.4)
 	for q in [[4.5, 4.4, 9.2, "ffd9a0", 1.8, 9], [-6.5, 3.6, 9.4, "ffcf90", 1.1, 7], [-8, 4, 20, "7f9fe0", .9, 9], [10, 4, 21, "7f9fe0", .8, 9]]: b.lampu(Vector3(q[0], q[1], q[2]), q[3], q[4], q[5], .9)
 
 func _dapur() -> void:
@@ -69,10 +69,10 @@ func _dapur() -> void:
 	# tumpukan kotak jadi & karung beras
 	for i in 9: for j in 4 + int(b.acak() * 5): K.call(-4 + i * .46, j * .13, -24.6, -3.58 + i * .46, j * .13 + .12, -24.2, "e9e2d0", "kardus")
 	b.solid(AABB(Vector3(-4, 0, -24.7), Vector3(4.2, 1, .6)))
-	for q in [[5.6, -23.6], [6.5, -24.0], [-10.9, -23.2]]: var k := Alat.karung(Color("cdb98c"), .95, int(q[0] * 9) % 7); add_child(k); k.position = Vector3(q[0], 0, q[1])
+	for q in [[5.6, -23.6], [6.5, -24.0], [-10.9, -23.2]]: Alat.karung_tetap(b, Vector3(q[0], 0, q[1]), Vector3.ZERO, Color("cdb98c"), .95, int(q[0] * 9) % 7)
 	for q in [[9.9, -23.9], [10.6, -23.4], [9.3, -23.2], [-9.6, -23.8]]: Alat.tong(b, q[0], q[1], "4a6a5a", 1.05, .36)
 	sembunyi(8.9, -24.3, 11, -23)
-	b.papan("spanduk.jpg", Vector3(0, 3.1, -24.85), Vector2(6.0, 1.2)); b.papan("bapak.jpg", Vector3(-11.85, 2.7, -3.5), Vector2(1.1, 1.4), PI / 2)
+	b.papan("papan_dapur.jpg", Vector3(0, 3.1, -24.85), Vector2(5.2, 1.3)); b.papan("bapak.jpg", Vector3(-11.85, 2.7, -3.5), Vector2(1.1, 1.4), PI / 2)
 	for q in [[-7, 3.6, 3.5], [4, 3.6, 0], [-5, 3.6, -8], [6, 3.6, -9], [-4, 3.6, -18], [7, 3.6, -19]]: b.lampu(Vector3(q[0], q[1], q[2]), "dff0cf", 1.15, 8.5, .9)
 	for q in [[-9.8, 1.0, -3], [8.4, 1.0, -2.4], [7.6, 1.0, -12.6]]: b.lampu(Vector3(q[0], q[1], q[2]), "ff6a30", 1.1, 4.5)
 	# juru masak
@@ -96,7 +96,7 @@ func _lorong() -> void:
 	# karung tergantung di kait, rak beroda, palet
 	var n := 0
 	for q in [[13.2, -17], [14.6, -14.5], [13.0, -11.5], [14.8, -6], [13.3, -1], [17.3, 3.0], [18.6, -2], [17.2, -6.5], [18.5, -12], [17.4, -17.5], [21.4, -18], [22.8, -13], [21.2, -8], [22.9, -3], [21.5, 2]]:
-		var k := Alat.karung(Color("a88a6a") if n % 2 else Color("94604e"), 1.15, n % 6 + 1); add_child(k); k.position = Vector3(q[0], 2.55, q[1]); k.rotation = Vector3(PI, n, 0); n += 1; b.silinder(Vector3(q[0], 2.3, q[1]), Vector3(q[0], 3.2, q[1]), .012, .012, "9aa0a0", "baja", 5, false); noda(Vector3(q[0], .013, q[1]), .9 + .5 * b.acak())
+		Alat.karung_tetap(b, Vector3(q[0], 3.12, q[1]), Vector3(PI, n, 0), Color("a88a6a") if n % 2 else Color("94604e"), 1.1, n % 6 + 1); n += 1; b.silinder(Vector3(q[0], 3.0, q[1]), Vector3(q[0], 3.2, q[1]), .012, .012, "9aa0a0", "baja", 5, false); b.noda(Vector3(q[0], .013, q[1]), .9 + .5 * b.acak())
 	for q in [[12.2, -8.8, 13.6, -8.0], [14.6, -3.8, 15.9, -3.0], [12.2, 2.0, 13.5, 2.8], [18.4, .4, 19.9, 1.2], [16.1, -9.6, 17.5, -8.8], [18.5, -15.4, 19.9, -14.6], [22.6, -16.2, 24, -15.4], [20.1, -11.2, 21.5, -10.4], [22.4, -6, 24, -5.2], [20.1, -.4, 21.4, .4]]:
 		for y in [.25, .95, 1.6]: K.call(q[0], y, q[1], q[2], y + .05, q[3], "9aa6a8", "baja"); K.call(q[0] + .1, y + .05, q[1] + .1, q[2] - .15, y + .42, q[3] - .1, "e0d8c4" if b.acak() < .6 else "b9935e", "kardus")
 		for x in [q[0] + .03, q[2] - .03]: for z in [q[1] + .03, q[3] - .03]: K.call(x - .02, 0, z - .02, x + .02, 2.1, z + .02, "77827f", "baja")
@@ -178,14 +178,14 @@ func tong() -> void:
 	pemain.taruh(Vector3(9.95, 0, -22.35), .9); bar.gaya = "jongkok"; bar.takut = .6; bar.langsung(); tua.position = Vector3(10.95, 0, -21.95); tua.rotation.y = -2.0; tua.gaya = "berlutut"; tua.langsung(); Hud.gelap(0, .6)
 	potong(Vector3(9.2, 1.35, -21.1), Vector3(10.6, .85, -22.2), 44, .6); await ucap("ep06_03_bara")
 	potong(Vector3(10.15, 1.12, -22.5), Vector3(10.92, 1.02, -21.95), 40, .5); tua.angguk = -.05; await ucap("ep06_04_bara", null); tua.bicara = 0; tua.takut = 3.5; await ucap("ep06_05_bara"); tua.takut = .4; await ucap("ep06_06_bara")
-	var pis := Node3D.new(); var pb2 := Bangun.new(pis); pb2.kotak(Vector3(-.012, -.05, -.012), Vector3(.012, .05, .012), "3a2a20", "kayu"); pb2.kotak(Vector3(-.003, .05, -.016), Vector3(.003, .22, .016), "c9d0d0", "baja"); add_child(pis); pb2.selesai(); tua.pegang(pis, "aR_h", Vector3(0, -.09, .04), Vector3(1.2, 0, 0)); tua.gaya = "kerja"; tua.angguk = .35; Suara.musik("m_gelap", -8); await ucap("ep06_07_bara")
+	var pis := Node3D.new(); var pb2 := Bangun.new(pis); pb2.kotak(Vector3(-.012, -.05, -.012), Vector3(.012, .05, .012), "3a2a20", "kayu"); pb2.kotak(Vector3(-.003, .05, -.016), Vector3(.003, .22, .016), "c9d0d0", "baja"); add_child(pis); pb2.selesai(); tua.pegang(pis, "aR_h", Vector3(0, -.09, .04), Vector3(1.2, 0, 0)); tua.gaya = "ukir"; tua.angguk = .35; Suara.musik("m_gelap", -8); await ucap("ep06_07_bara")
 	tua.gaya = "berlutut"; pis.visible = false
 	perintah("Foto lengannya"); var g := gambar("lengan.jpg", Vector2(1.55, .87), Vector3(-.30, 0, .03)); await tekan("kilat", "Foto"); perintah(""); cahaya_kilat(); await jeda(.1)
 	Permainan.bukti[5] = true; Permainan.simpan(); Hud.benda_tutup(); Suara.efek("bukti", -4); await Hud.foto(load("res://tekstur/lengan.jpg"), 6, Permainan.NAMA_BUKTI[5], "PULAU SUNYI.")
 	_garuda([[Vector3(5.2, 0, -20.9), []], [Vector3(4.0, 0, -20.4), []]]); for q in gar: q.keadaan = Penjaga.DIAM; q.rotation.y = 1.5; q.orang.gaya = "sorot"; q.orang.langsung()
 	Suara.musik(""); potong(Vector3(8.1, 1.3, -22.4), Vector3(5.0, 1.45, -20.8), 46, .8); await ucap("ep06_09_garuda")
 	# tembakan: hanya layar putih, bunyi, dan topinya jatuh
-	potong(Vector3(9.35, 1.0, -22.9), Vector3(10.0, .98, -22.35), 42, .8); bar.rotation.y = -2.3; await jeda(.5); Suara.efek("tembak", 4); Hud.kilatan(.5); guncang(1.6); Hud.luka(.32, .05); bar.takut = 1; bar.gaya = "tutup"; Suara.efek("denging", -2); tua.gaya = "rebah"; tua.position = Vector3(11.0, 0, -22.9); tua.langsung(); await jeda(1.3); noda(Vector3(10.9, .014, -22.5), 1.6)
+	potong(Vector3(9.35, 1.0, -22.9), Vector3(10.0, .98, -22.35), 42, .8); bar.rotation.y = -2.3; await jeda(.5); Suara.efek("tembak", 4); Hud.kilatan(.5); guncang(1.6); Hud.luka(.32, .05); bar.takut = 1; bar.gaya = "gigit"; Suara.efek("denging", -2); tua.gaya = "rebah"; tua.position = Vector3(11.0, 0, -22.9); tua.langsung(); await jeda(1.3); noda(Vector3(10.9, .014, -22.5), 1.6)
 	await ucap("ep06_10_bara"); tua.visible = false
 
 func kejaran() -> void:

@@ -16,7 +16,7 @@ const DAFTAR={
  warga2:{q:.55,jenis:'umum',fem:1,skin:'#c08a64',atas:'#9a5a60',bawah:'#5a4a62',bw:'panjang',batik:'#c9a15a',baju:'daster',lengan:'pendek',rambut:'sanggul',seed:4,sepatu:'#3a4a5c'},
  warga3:{q:.55,jenis:'umum',skin:'#a87450',atas:'#8f8a6a',bawah:'#3a4a3a',bw:'panjang',batik:'#8a9a6a',baju:'kaus',lengan:'panjang',hair:'#7a766e',seed:6,keriput:1,sepatu:'#3a2f28'},
  warga4:{q:.55,jenis:'umum',fem:1,skin:'#b9835e',atas:'#4f7a72',bawah:'#3b4a6a',bw:'rok',baju:'kaus',lengan:'pendek',rambut:'panjang',seed:7,sepatu:'#5a3a3a'},
- busari:{q:.8,jenis:'umum',fem:1,skin:'#c08a64',atas:'#b07a52',bawah:'#b07a52',bw:'panjang',batik:'#7a2f2a',baju:'daster',lengan:'pendek',rambut:'sanggul',seed:9,senyum:1,sepatu:'#3a4a5c'},
+ busari:{q:.8,jenis:'umum',fem:1,skin:'#c08a64',atas:'#4f7a80',bawah:'#3f5f66',bw:'panjang',batik:'#c9b27a',baju:'daster',lengan:'pendek',rambut:'sanggul',seed:9,senyum:1,sepatu:'#3a4a5c'},
  anak:{q:.7,jenis:'umum',fem:1,skin:'#cf9870',atas:'#e0c25a',bawah:'#c9757a',bw:'anak',baju:'kaus',lengan:'pendek',rambut:'kucir',seed:11,sepatu:'#a04a4a'},
  purbasari:{q:.85,jenis:'umum',fem:1,skin:'#d2a07a',atas:'#a3161c',bawah:'#5a3418',bw:'panjang',batik:'#c9973f',baju:'kebaya',tepi:'#e0b040',lengan:'panjang',rambut:'sanggul',tusuk:'#e0b040',lip:1,seed:12,sepatu:'#7a1216'},
  koki:{q:.6,jenis:'umum',skin:'#b07a56',atas:'#b9b4a8',bawah:'#4a4a4e',bw:'celana',baju:'kaus',lengan:'panjang',celemek:1,topi:'koki',seed:14,sepatu:'#1c1a18'},

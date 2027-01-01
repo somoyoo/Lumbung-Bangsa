@@ -19,6 +19,7 @@ var tuli := false
 var kebal_kilat := false
 var gaya_jalan := "jaga"
 var gaya_kejar := "jaga"
+var gaya_silau := "silau"
 var warga := false            ## warga kampung: tidak bersenjata
 var sudut_awal := 0.0
 var rumah := Vector3.ZERO
@@ -154,7 +155,7 @@ func kejar(bunyi := true) -> void:
 
 func silau() -> bool:
 	if kebal_kilat or not aktif(): return false
-	keadaan = SILAU; _jam = 0; orang.gaya = "silau"
+	keadaan = SILAU; _jam = 0; orang.gaya = gaya_silau
 	return true
 
 func _cari_rute(p: Vector3) -> void:

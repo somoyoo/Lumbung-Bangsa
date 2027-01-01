@@ -37,7 +37,7 @@ func bangun() -> void:
 	piring = Node3D.new(); add_child(piring); var pb := Bangun.new(piring); pb.silinder(Vector3(0, 0, 0), Vector3(0, .012, 0), .07, .115, "d9d4c6", "polos", 18); pb.silinder(Vector3(0, .014, 0), Vector3(0, .026, 0), .07, .115, "c9d0cc", "polos", 18); pb.selesai(); piring.visible = false
 	hj = hujan(380, 7.0); hj.material_override.set_shader_parameter("batas_z", -3.2)
 	pemain.jarak_kam = 1.45; pemain.senter_nyala = false; pemain.boleh_lari = false; bar.gaya = "santai"
-	kuat_kilat = 2.2; siapkan_kisi(Rect2(-3.5, -3.1, 7, 7), .25)
+	kuat_kilat = 4.0; isi_kuat = 0.0; siapkan_kisi(Rect2(-3.5, -3.1, 7, 7), .25)
 	_suasana(false)
 
 func _suasana(m: bool) -> void:

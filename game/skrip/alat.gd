@@ -22,6 +22,9 @@ static func karung(warna := Color("c9b68c"), tinggi := .95, benih := 1, tulisan 
 		var dm := StandardMaterial3D.new(); dm.albedo_texture = load("res://tekstur/karung_tulisan.png"); dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; dm.roughness = .95; dm.cull_mode = BaseMaterial3D.CULL_DISABLED; d.material_override = dm; d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(d)
 	return m
 
+static func karung_tetap(b: Bangun, pos: Vector3, rot: Vector3, warna: Color, tinggi := .95, benih := 1) -> void:
+	var k := karung(warna, tinggi, benih); b.gabung(k.mesh, Transform3D(Basis.from_euler(rot), pos)); k.free()
+
 static func tong(b: Bangun, x: float, z: float, warna: Variant = "3f6a8a", h := .92, r := .30) -> void:
 	b.silinder(Vector3(x, 0, z), Vector3(x, h, z), r, r, warna, "baja", 14)
 	for y in [.02, h * .33, h * .66, h - .03]: b.silinder(Vector3(x, y, z), Vector3(x, y + .03, z), r + .012, r + .012, Color(warna).darkened(.25), "baja", 14, false)

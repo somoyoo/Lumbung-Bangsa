@@ -20,6 +20,7 @@ var amarah := 0.0
 var tertangkap_teks := "TERTANGKAP"
 var sasaran = null                  ## tujuan saat ini (dipakai penguji otomatis)
 var sasaran_aksi := ""
+var teman: Node3D                   ## orang yang harus ikut (penguji menjemputnya bila tertinggal)
 var uji_lari := false                ## petunjuk untuk penguji: bagian ini harus lari
 var _gcam := {}
 var _goyang := 0.0
@@ -27,6 +28,8 @@ var _t := 0.0
 var _sudah := false
 var hantam_kilat := Callable()
 var kuat_kilat := 7.0
+var isi_kuat := .7                   ## cahaya lembut di dekat kamera supaya wajah terbaca saat adegan
+var _isi: OmniLight3D
 
 func _ready() -> void:
 	bg = Bangun.new(self, 31 + Permainan.bab)
@@ -35,6 +38,7 @@ func _ready() -> void:
 	lingkungan.background_mode = Environment.BG_COLOR; lingkungan.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	lingkungan.tonemap_mode = Environment.TONE_MAPPER_FILMIC; lingkungan.tonemap_exposure = 1.15
 	matahari = DirectionalLight3D.new(); matahari.shadow_enabled = false; matahari.rotation_degrees = Vector3(-52, 35, 0); matahari.visible = false; matahari.light_specular = .2; add_child(matahari)
+	_isi = OmniLight3D.new(); _isi.light_color = Color(1, .93, .84); _isi.omni_range = 3.6; _isi.light_specular = .1; _isi.visible = false; kam.add_child(_isi); _isi.position = Vector3(.5, .35, .1)
 	pemain = Pemain.new(); pemain.bab = self; pemain.kam = kam; add_child(pemain)
 	bangun(); bg.selesai()
 	Permainan.setelan_berubah.connect(_grafis); _grafis()
@@ -74,7 +78,7 @@ func main(tuju := "") -> void:
 	if tuju != "": tujuan(tuju)
 
 func adegan() -> void:
-	film = true; pemain.kendali = false; sasaran = null; pemain.velocity = Vector3.ZERO
+	film = true; pemain.kendali = false; sasaran = null; _gcam = {}; pemain.velocity = Vector3.ZERO
 	pemain.orang.toleh = 0; pemain.orang.angguk = 0
 	Hud.main(false); Hud.film(true); Hud.besar_henti()
 
@@ -126,6 +130,7 @@ func _kamera() -> void:
 	kam.fov = _gcam.f
 
 func _process(dt: float) -> void:
+	_isi.visible = film and isi_kuat > 0 and _gcam.has("p"); _isi.light_energy = isi_kuat
 	_t += dt; _goyang *= exp(-dt * 5.0); _kamera()
 	if film: return
 	var m := 0.0; var merah := false
@@ -194,9 +199,9 @@ func kilat() -> void:
 			if not p.silau() and not p.tuli and p.keadaan != Penjaga.KEJAR: p.selidiki(pemain.global_position)
 	if hantam_kilat.is_valid(): hantam_kilat.call()
 
-func cahaya_kilat() -> void:
+func cahaya_kilat(k := 1.0) -> void:
 	Suara.efek("kilat", -2); Hud.kilatan()
-	var l := OmniLight3D.new(); l.light_energy = kuat_kilat; l.omni_range = 14; l.light_color = Color(1, .98, .94); add_child(l); l.global_position = kam.global_position - kam.global_basis.z * 1.0
+	var l := OmniLight3D.new(); l.light_energy = kuat_kilat * k; l.omni_range = 14; l.light_color = Color(1, .98, .94); add_child(l); l.global_position = kam.global_position - kam.global_basis.z * 1.0
 	var t := create_tween(); t.tween_property(l, "light_energy", 0.0, .4); t.tween_callback(l.queue_free)
 
 # ---- dialog
@@ -241,7 +246,7 @@ func sampai_z(z: float, kurang := true, x := 0.0) -> void:
 func bukti(n: int, ket := "", jepret := true) -> void:
 	var g: Texture2D = null
 	if jepret:
-		cahaya_kilat(); await jeda(.06)
+		cahaya_kilat(.3); await jeda(.06)
 		if DisplayServer.get_name() != "headless":
 			Hud.visible = false; RenderingServer.render_loop_enabled = true   # penguji mematikan gambar di sela foto
 			await RenderingServer.frame_post_draw

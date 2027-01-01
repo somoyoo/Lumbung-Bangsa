@@ -24,6 +24,8 @@ const GAYA := {
 	"kerja": [[-.72, .06, 1.15, .25, 0], [-.68, .06, 1.10, -.25, 0], .92, .22, .05, -.05, .8],
 	"aduk": [[-.95, .10, .95, .25, 0], [-.80, .06, 1.10, -.25, 0], .92, .16, .05, -.05, .8],
 	"tunjuk": [[-1.45, .05, .12, 0, 0], [.05, .12, .3, 0, 0], .925, .05, .06, -.06, .45],
+	"gigit": [[-1.30, -.05, 2.05, .55, 0], [-.70, .1, 1.0, -.3, 0], .50, .30, .26, -.24, .7],
+	"ukir": [[-.95, .05, 1.35, .5, 0], [-.85, .05, 1.15, -.4, 0], .50, .50, .28, -.22, .8],
 	"raih": [[-1.35, .05, .25, 0, 0], [-1.30, .05, .35, 0, 0], .90, .28, .18, -.14, .2],
 	"duduk": [[-.72, .10, 1.05, .25, 0], [-.66, .10, 1.10, -.25, 0], .56, .06, 0, 0, .3],
 	"dudukbumi": [[-.55, .12, .75, .2, 0], [-.55, .12, .75, -.2, 0], .20, .30, 0, 0, .3],
@@ -46,6 +48,7 @@ var putar_badan := 0.0
 var bicara := 0.0          ## detik sisa mulut bergerak
 var takut := 0.0
 var senyum := 0.0
+var menganga := 0.0        ## mulut terbuka tidak wajar (makhluk)
 var lari := false
 var langkah_bunyi := ""    ## nama efek langkah, kosong = diam
 var langkah_db := -14.0
@@ -136,9 +139,9 @@ func wajah(buka: float, sedih: float, kaget: float, kelopak := 0.0, mata := Vect
 		_r("alis" + k, 0, 0, -s * .30 * sedih)
 	var p := _sk.get_bone_rest(_t.mulut).origin
 	var lb := 1.0 + .45 * senyum
-	_sk.set_bone_pose_scale(_t.mulut, Vector3((1 - .15 * buka) * lb, .25 + 2.1 * buka + .5 * maxf(0, senyum - .6), 1)); _sk.set_bone_pose_scale(_t.bibirA, Vector3(lb, 1, 1)); _sk.set_bone_pose_scale(_t.bibirB, Vector3(lb, 1, 1))
-	_sk.set_bone_pose_position(_t.mulut, p + Vector3(0, 0, -0.004 if buka < 0.04 else 0.0))
-	_sk.set_bone_pose_position(_t.bibirA, p + Vector3(0, .0016 + .005 * buka, 0)); _sk.set_bone_pose_position(_t.bibirB, p + Vector3(0, -.0022 - .0105 * buka, -.002 * buka))
+	_sk.set_bone_pose_scale(_t.mulut, Vector3((1 - .15 * buka) * lb, .25 + 2.1 * buka + 5.0 * menganga + .5 * maxf(0, senyum - .6), 1)); _sk.set_bone_pose_scale(_t.bibirA, Vector3(lb, 1, 1)); _sk.set_bone_pose_scale(_t.bibirB, Vector3(lb, 1, 1))
+	_sk.set_bone_pose_position(_t.mulut, p + Vector3(0, -.022 * menganga, -0.004 if buka < 0.04 and menganga < .1 else 0.0))
+	_sk.set_bone_pose_position(_t.bibirA, p + Vector3(0, .0016 + .005 * buka, 0)); _sk.set_bone_pose_position(_t.bibirB, p + Vector3(0, -.0022 - .0105 * buka - .046 * menganga, -.002 * buka))
 
 func _tangan(k: float) -> void:
 	for a in ["aR", "aL"]:
@@ -229,7 +232,7 @@ func _process(dt: float) -> void:
 		al[0] -= am * ay; al[2] += 1.0 * r * _w
 		if gaya == "santai": ar[0] += am * ay; ar[2] += 1.0 * r * _w
 		elif r > .3: ar[0] += am * ay * .6
-	elif gaya == "kerja": ar[0] += .22 * maxf(0, sin(_waktu * 5.0)); ar[2] += .35 * maxf(0, sin(_waktu * 5.0))
+	elif gaya == "kerja" or gaya == "ukir": ar[0] += .22 * maxf(0, sin(_waktu * 5.0)); ar[2] += .35 * maxf(0, sin(_waktu * 5.0))
 	elif gaya == "aduk": ar[0] += .16 * sin(_waktu * 2.0); ar[3] += .30 * cos(_waktu * 2.0)
 	elif gaya == "seret":
 		ar[0] += -.22 + .28 * absf(sin(_waktu * 3.2)); al[0] += -.22 + .28 * absf(cos(_waktu * 3.2))

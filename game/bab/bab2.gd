@@ -24,7 +24,7 @@ func bangun() -> void:
 	# benda yang bisa diperiksa
 	_taruh("sepatu_kerja", Vector3(2.75, .925, 3.05), .5); _taruh("sepatu_kerja", Vector3(2.98, .925, 3.10), .8); _taruh("sepatu_bayi", Vector3(-2.1, .985, 11.6), .3); _taruh("sepatu_bayi", Vector3(-1.98, .985, 11.68), .9)
 	_taruh("sandal", Vector3(-8.1, .01, -2.4), .3); _taruh("sandal", Vector3(-7.9, .01, -2.55), -.4)
-	spt = Node3D.new(); add_child(spt); spt.position = Vector3(-1.4, .01, -6.9); spt.rotation.y = .7; var s := Bangun.benda("sepatu_lintang"); spt.add_child(s); var j := Bangun.benda("jepit"); j.name = "Jepit"; spt.add_child(j); j.position = Vector3(0, .095, .055); j.rotation = Vector3(-.9, 0, .25); j.scale = Vector3.ONE * 1.2
+	spt = Node3D.new(); add_child(spt); spt.position = Vector3(-1.4, .01, -6.9); spt.rotation.y = .7; var s := Bangun.benda("sepatu_lintang"); spt.add_child(s);
 	kaki = Bangun.benda("sepatu_kaki"); add_child(kaki); kaki.visible = false
 	for q in [[1.3, 2.55, 4.3, 3.6], [-2.6, 11.2, -1.5, 12.2], [-3.4, 10.9, -2.7, 11.7], [-2.9, 3.4, -1.7, 4.5], [2.4, 8.6, 4.4, 9.7], [-1.4, -3.6, -.4, -2.6], [-6.7, -7.0, -5.7, 7.7], [-10.4, -16, -9.4, 12], [6.1, 3.5, 7.1, 13.5], [10.1, 3.5, 11.1, 12.5]]: sembunyi(q[0], q[1], q[2], q[3], .85)
 	for g in Gudang.GUNUNG: var r: float = g[2]; sembunyi(g[0] - r * .72, g[1] - r * .72, g[0] + r * .72, g[1] + r * .72, .8)
@@ -60,7 +60,7 @@ func jelajah() -> void:
 	# menemukannya
 	adegan(); for i in interaksi: i.nyala = false
 	pemain.taruh(Vector3(-1.25, 0, -6.05), PI); bar.gaya = "berlutut"; bar.angguk = .3; bar.langsung(); potong(Vector3(-2.4, .75, -6.2), Vector3(-1.35, .55, -6.6), 44, .6); await jeda(1.2)
-	var n := Node3D.new(); var a := Bangun.benda("sepatu_lintang"); n.add_child(a); var j := Bangun.benda("jepit"); n.add_child(j); j.position = Vector3(0, .095, .055); j.rotation = Vector3(-.9, 0, .25); a.position.y = -.05; j.position.y -= .05; j.scale = Vector3.ONE * 1.2; spt.visible = false
+	var n := Node3D.new(); var a := Bangun.benda("sepatu_lintang"); n.add_child(a); a.position.y = -.05; spt.visible = false
 	Suara.musik("m_lintang", -8); Hud.benda(n, 4.2, "", "", Vector3(.35, 0, 0), true); await jeda(2.0); await ucap("ep04_08_bara"); await jeda(.4); Hud.benda_tutup()
 	potong(Vector3(-1.75, 1.0, -7.1), Vector3(-1.25, .98, -6.05), 36, .5); await jeda(.5); await ucap("ep04_07_bara", bar); spt.visible = true; bar.visible = false; potong(Vector3(-1.05, .55, -6.15), Vector3(-1.4, .06, -6.9), 34, .3); await bukti(3, "Darahnya sudah kering."); bar.visible = true; spt.visible = false
 
@@ -99,9 +99,9 @@ func sembunyikan() -> void:
 	adegan(); gd.keadaan = Penjaga.DIAM; await Hud.gelap(1, .25); pemain.taruh(Vector3(2.9, 0, 4.25), PI); bar.gaya = "jongkok"; bar.langsung(); gd.global_position = Vector3(5.9, 0, -.4); gd.rotation.y = 1.9; gd.orang.gaya = "jaga"; gd.orang.langsung(); Hud.gelap(0, .25)
 	potong(Vector3(3.6, 1.2, 2.3), Vector3(6.6, .9, -.9), 46, .6); await jeda(.9)
 	var t := create_tween(); t.tween_property(gd.orang, "tendang", -.35, .25); t.tween_property(gd.orang, "tendang", 1.0, .1); t.tween_property(gd.orang, "tendang", 0.0, .35); await jeda(.35)
-	Suara.efek("tendang", 2); guncang(.4); kaki.visible = true; kaki.global_position = Vector3(6.6, .9, -.6); var g := create_tween(); g.tween_method(func(k: float): kaki.global_position = Vector3(6.6, .9, -.6).lerp(Vector3(4.75, .03, 4.2), k) + Vector3(0, .35 * absf(sin(k * 9.0)) * (1 - k), 0); kaki.rotation = Vector3(k * 13, .6, 1.45 * k), 0.0, 1.0, 1.5); Suara.efek3d("kotak" if false else "ketuk", Vector3(5, 0, 3), -4)
+	Suara.efek("tendang", 2); guncang(.4); kaki.visible = true; kaki.global_position = Vector3(6.6, .9, -.6); var g := create_tween(); g.tween_method(func(k: float): kaki.global_position = Vector3(6.6, .9, -.6).lerp(Vector3(4.75, .03, 4.2), k) + Vector3(0, .35 * absf(sin(k * 9.0)) * (1 - k), 0); kaki.rotation = Vector3(k * 13, .6, 1.45 * k), 0.0, 1.0, 1.5); Suara.efek3d("ketuk", Vector3(5, 0, 3), -4)
 	await jeda(1.2); potong(Vector3(4.05, .42, 5.15), Vector3(4.7, .08, 4.2), 40, .5); await jeda(.5); await ucap("ep04_11_bara")
-	bar.gaya = "tutup"; bar.takut = 1; potong(Vector3(3.15, 1.0, 5.35) if false else Vector3(3.5, .95, 3.72), Vector3(2.9, .98, 4.25), 50, 1.6); bar.rotation.y = .6; Suara.efek("jantung", 2); await ucap("ep04_12_bara"); bar.takut = 0; bar.gaya = "senter"
+	bar.gaya = "gigit"; bar.takut = 1; bar.rotation.y = .6; potong(Vector3(3.55, 1.12, 5.30), Vector3(3.05, 1.0, 4.42), 42, 1.6); Suara.efek("jantung", 2); await ucap("ep04_12_bara"); bar.takut = 0; bar.gaya = "senter"
 	gd.jalur = [Vector4(5.0, 0, 1.6, .5), Vector4(.2, 0, 1.6, 1.0), Vector4(-4.4, 0, 2.2, 1.4), Vector4(-4.4, 0, 9.4, 1.0), Vector4(-.2, 0, 7.0, 1.6), Vector4(.0, 0, 1.6, .5)]; gd._i = 0; gd.keadaan = Penjaga.PATROLI
 	pemain.taruh(Vector3(2.9, 0, 4.25), .2); main("Keluar lewat pintu depan")
 	await sampai_z(10.6, false, .6)
@@ -112,7 +112,7 @@ func lari() -> void:
 	pemain.taruh(Vector3(.4, 0, 9.4), 0); bar.gaya = "senter"; bar.langsung(); gd.global_position = Vector3(-4.4, 0, 3.4); gd.rotation.y = 1.0; gd.orang.langsung()
 	potong(Vector3(1.1, 1.45, 10.9), Vector3(.35, 1.2, 9.4), 40, .6); Suara.musik("")
 	Suara.efek("dering", 2); bar.angguk = .4; bar.takut = 1; await jeda(.9); await ucap("ep02_05_bara"); Suara.efek("dering", 2)
-	potong(Vector3(-2.9, 1.5, 4.6), Vector3(-4.3, 1.6, 3.4), 42, .6); gd.orang.hadap(pemain.global_position) if false else gd.look_at(gd.global_position - (pemain.global_position - gd.global_position)); gd.orang.gaya = "sorot"; await jeda(.5); ucap("ep02_06_garuda"); await jeda(1.3)
+	potong(Vector3(-2.9, 1.5, 4.6), Vector3(-4.3, 1.6, 3.4), 42, .6); gd.look_at(gd.global_position - (pemain.global_position - gd.global_position)); gd.orang.gaya = "sorot"; await jeda(.5); ucap("ep02_06_garuda"); await jeda(1.3)
 	bar.takut = 0; bar.angguk = 0; kejar_terus = true; pemain.yaw = 2.6
 	var buka := periksa(Vector3(0, 1.2, 16.5), "Geser pintu", Callable(), true, "E", 1.5)
 	main("Silaukan dia dengan kilat kamera (F), lalu lari ke pintu!"); gd.keadaan = Penjaga.PATROLI; gd.kejar(); uji_lari = true

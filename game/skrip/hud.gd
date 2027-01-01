@@ -45,7 +45,7 @@ func _ready() -> void:
 	var t := _kotak("tujuan"); t.position = Vector2(36, 34)
 	var g := ColorRect.new(); g.color = MERAH; g.size = Vector2(4, 48); t.add_child(g)
 	_label("tujuan_j", "TUJUAN", 15, Color("b9b3a4"), true, t).position = Vector2(16, -1)
-	_label("tujuan_t", "", 24, Color.WHITE, false, t).position = Vector2(16, 16)
+	var tl := _label("tujuan_t", "", 24, Color.WHITE, false, t); tl.position = Vector2(16, 16); tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tl.custom_minimum_size.x = 500
 	t.visible = false
 	# mata
 	var m := Control.new(); m.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); m.position = Vector2(-36, 66); m.size = Vector2(72, 52); m.mouse_filter = Control.MOUSE_FILTER_IGNORE; m.draw.connect(_gambar_mata.bind(m)); akar.add_child(m); L.mata = m; m.visible = false
@@ -217,7 +217,7 @@ func _buat_foto() -> void:
 		var l := _label(q[0], "", q[1], q[2], q[0] != "foto_k", c); l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = q[3]; l.offset_bottom = q[3] + 44; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func foto(gambar: Texture2D, no: int, nama: String, ket := "") -> void:
-	L.teks.text = ""; L.foto_g.texture = gambar; L.foto_n.text = "BUKTI %d DARI 12" % no; L.foto_t.text = nama; L.foto_k.text = ket
+	L.teks.text = ""; L.foto_g.texture = gambar; L.foto_g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if gambar == null or gambar.get_width() > 1100 else TextureRect.STRETCH_SCALE; L.foto_n.text = "BUKTI %d DARI 12" % no; L.foto_t.text = nama; L.foto_k.text = ket
 	L.foto.visible = true; L.foto_b.scale = Vector2(1.15, 1.15); create_tween().tween_property(L.foto_b, "scale", Vector2.ONE, .35).set_trans(Tween.TRANS_CUBIC)
 	await _tunggu_tutup(3.6 + ket.length() * .04)
 	L.foto.visible = false

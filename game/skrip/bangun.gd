@@ -4,7 +4,7 @@ extends RefCounted
 ## Kotak padat otomatis jadi dinding tabrakan dan kisi jalan penjaga.
 
 var PETAK := 12.0
-const UBIN := {"polos": 1.0, "beton": 4.0, "plester": 3.0, "seng": 2.6, "kayu": 1.1, "kardus": 0.7, "baja": 1.5, "ubin": 1.9, "ubinb": 1.6, "tanah": 4.0, "aspal": 4.0, "bata": 2.2, "kain": 0.8, "rumput": 3.5, "nyala": 1.0, "air": 3.0}
+const UBIN := {"polos": 1.0, "beton": 4.0, "plester": 3.0, "seng": 2.6, "kayu": 1.1, "kardus": 0.7, "baja": 1.5, "ubin": 1.9, "ubinb": 1.6, "tanah": 4.0, "aspal": 4.0, "bata": 2.2, "kain": 0.8, "rumput": 3.5, "nyala": 1.0, "air": 3.0, "noda": 1.0}
 static var _bahan := {}
 
 var _d := {}
@@ -25,9 +25,12 @@ static func bahan(n: String) -> StandardMaterial3D:
 	m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true
 	m.roughness = 0.92; m.metallic_specular = 0.25
 	var t: String = {"polos": "", "nyala": "", "baja": "logam", "ubinb": "ubin", "air": "aspal"}.get(n, n)
+	if n == "noda": m.albedo_texture = load("res://tekstur/noda.png"); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; t = ""
 	if t != "": m.albedo_texture = load("res://tekstur/%s.jpg" % t)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	match n:
+		"kain": m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"noda": m.roughness = .25; m.metallic_specular = .6; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"nyala": m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		"ubinb": m.roughness = 0.28; m.metallic_specular = 0.6
 		"baja": m.roughness = 0.6; m.metallic_specular = 0.45
@@ -118,13 +121,27 @@ func medan(r: Rect2, n: int, f: Callable, warna: Variant, bh: String) -> void:
 		var k := o + j * (n + 1) + i
 		a[4].append_array(PackedInt32Array([k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1]))
 
+## gabungkan mesh lain ke kumpulan bahan (supaya tidak menambah draw call)
+func gabung(m: Mesh, T: Transform3D, bh := "kain") -> void:
+	var r := m.surface_get_arrays(0); var a := _k(bh, T.origin); var o: int = a[0].size(); var v: PackedVector3Array = r[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = r[Mesh.ARRAY_NORMAL]; var ix: PackedInt32Array = r[Mesh.ARRAY_INDEX]
+	for i in v.size(): a[0].append(T * v[i]); a[1].append((T.basis * n[i]).normalized()); a[3].append(r[Mesh.ARRAY_COLOR][i] if r[Mesh.ARRAY_COLOR] else Color.WHITE)
+	a[2].append_array(r[Mesh.ARRAY_TEX_UV])
+	for i in ix: a[4].append(o + i)
+
+## noda darah di lantai (dilewati bila setelan darah = disembunyikan)
+func noda(p: Vector3, besar := 1.0, w := Color(.22, .015, .012, .92)) -> void:
+	if not Permainan.darah(): return
+	var t := acak() * TAU; var P := PackedVector3Array(); var u := Vector3(cos(t), 0, sin(t)) * besar / 2; var v := Vector3(-sin(t), 0, cos(t)) * besar / 2
+	for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]: P.append(p + u * e[0] + v * e[1])
+	_sisi(_k("noda", p), P, Vector3.UP, w, 1.0, PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]))
+
 func selesai() -> void:
 	for k in _d:
 		var a: Array = _d[k]; var m := ArrayMesh.new(); var s := []; s.resize(Mesh.ARRAY_MAX)
 		s[Mesh.ARRAY_VERTEX] = a[0]; s[Mesh.ARRAY_NORMAL] = a[1]; s[Mesh.ARRAY_TEX_UV] = a[2]; s[Mesh.ARRAY_COLOR] = a[3]; s[Mesh.ARRAY_INDEX] = a[4]
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, s)
 		var i := MeshInstance3D.new(); i.mesh = m; i.material_override = bahan(k.get_slice("|", 0)); induk.add_child(i)
-		if k.begins_with("nyala") or k.begins_with("air"): i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if k.begins_with("nyala") or k.begins_with("air") or k.begins_with("noda"): i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_d.clear()
 
 ## papan/poster bergambar. y = arah hadap (radian, 0 = ke +z)

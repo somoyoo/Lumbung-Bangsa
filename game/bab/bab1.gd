@@ -16,7 +16,7 @@ func bagian() -> Array: return [kantor, karungnya, malam]
 
 func bangun() -> void:
 	bar = pemain.orang
-	_kantor(); kuat_kilat = 1.6
+	_kantor(); kuat_kilat = 4.0; isi_kuat = 0.0
 	benda_kampung = Node3D.new(); add_child(benda_kampung); benda_kampung.position = K
 	var b := Bangun.new(benda_kampung, 7); Kampung.bangun(b); b.selesai()
 	# kisi kampung memakai koordinat dunia
@@ -52,7 +52,7 @@ func _kantor() -> void:
 	k.call(Vector3(1.1, 0, 4.06), Vector3(2.1, 2.1, 4.12), "4a5a5e", "kayu")
 	pol = Orang.buat("polisi", 1.0); add_child(pol); pol.senyum = 1
 	karung = Alat.karung(Color("cdb98c"), .98, 3, true); add_child(karung); karung.position = Vector3(1.75, 0, -1.95); bg.solid(AABB(Vector3(1.45, 0, -2.25), Vector3(.6, 1, .6)))
-	for q in [[2.35, -2.7, 5], [3.0, -2.35, 9]]: var s := Alat.karung(Color("bda97c"), .9, q[2]); add_child(s); s.position = Vector3(q[0], 0, q[1]); s.rotation.y = q[2]
+	for q in [[2.35, -2.7, 5], [3.0, -2.35, 9]]: Alat.karung_tetap(bg, Vector3(q[0], 0, q[1]), Vector3(0, q[2], 0), Color("bda97c"), .9, q[2])
 	bg.solid(AABB(Vector3(2.1, 0, -3.0), Vector3(1.2, 1, 1.0)))
 	darah_ubin = noda(Vector3(1.72, .012, -1.5), .1, Color(.30, .012, .012, .96)); darah_ubin.set_meta("luas", 0.0)
 	bg.lampu(Vector3(0, 2.7, -1.2), "eef4e6", 1.5, 6.0, .9); bg.lampu(Vector3(-3.0, 1.9, -.2), "e8efe6", 1.3, 5.0, .8); bg.lampu(Vector3(.4, 2.6, 2.4), "eef4e6", 1.0, 5.0, .9)
@@ -129,7 +129,7 @@ func karungnya() -> void:
 	await teks("POLISI", "Beres. Semoga adiknya bahagia, Mas.", pol); await Hud.gelap(1, 1.0)
 
 func malam() -> void:
-	adegan(); Hud.gelap(1, 0); benda_kampung.visible = true; pol.visible = false; karung.visible = false
+	adegan(); Hud.gelap(1, 0); benda_kampung.visible = true; isi_kuat = .6; pol.visible = false; karung.visible = false
 	suasana("0c1220", "55688f", .50, .016, .30); Suara.latar_henti("lampu"); Suara.latar_henti("hujan"); Suara.latar("jangkrik", -16); Suara.latar("angin", -20); Suara.musik("m_sembunyi", -12)
 	kam.far = 60; siapkan_kisi(Rect2(K.x - 13.5, -62, 27, 70), .5); warga_peka = true; tertangkap_teks = "MEREKA MEMEGANGIMU"
 	pemain.boleh_lari = true; pemain.senter_nyala = false; pemain.jarak_kam = 1.9; pemain.bahan_langkah = "langkah_tanah"; bar.gaya = "santai"
