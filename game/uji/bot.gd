@@ -1,0 +1,182 @@
+extends Node
+## Pemain robot: memainkan seluruh game lewat tombol yang sama dengan pemain sungguhan.
+## Argumen sesudah "--": uji mulai=2 bagian=0 sampai=3 foto=5 tangkap simpan dir=/tmp/x
+
+var arg := {}
+var t := 0.0
+var _foto := 0.0
+var _rute := PackedVector3Array()
+var _ulang := 0.0
+var _panas := {}
+var _bagian := ""
+var _t_bagian := 0.0
+var _tahan := {}
+var maks := {}
+var sudah_tangkap := {}
+var tertangkap := 0
+var mulai := false
+var _jeda_tekan := 0.0
+var _uji_simpan := false
+var _diam := 0.0
+var _pos := Vector3.ZERO
+var _macet := 0.0
+var selesai := false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a in OS.get_cmdline_user_args():
+		var k := a.split("="); arg[k[0]] = k[1] if k.size() > 1 else "1"
+	print("[uji] mulai ", arg)
+
+func catat(x) -> void: print("[uji %7.1f] %s" % [t, x])
+
+func klik(a: String) -> void:
+	for y in [true, false]: var e := InputEventAction.new(); e.action = a; e.pressed = y; (func(): Input.parse_input_event(e)).call_deferred()
+
+func tahan(a: String, y: bool) -> void:
+	if _tahan.get(a, false) == y: return
+	_tahan[a] = y
+	if y: Input.action_press(a)
+	else: Input.action_release(a)
+
+func lepas() -> void:
+	for a in ["maju", "lari"]: tahan(a, false)
+
+func jepret(nama: String) -> void:
+	if DisplayServer.get_name() == "headless" or not arg.has("dir"): return
+	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [arg.dir, nama], .88)
+
+func _process(dt: float) -> void:
+	if selesai: return
+	t += dt; _jeda_tekan -= dt
+	var s := get_tree().current_scene
+	if not mulai:
+		if t < 1.5 or s == null: return
+		mulai = true
+		if arg.has("foto"): jepret("00_menu")
+		if arg.has("mulai"): Permainan.baru(); Permainan.ke_bab(int(arg.mulai), int(arg.get("bagian", 0)))
+		else: s._v.get_child(0).pressed.emit()
+		return
+	_statistik(s)
+	if arg.has("foto"):
+		_foto -= dt
+		# gambar hanya beberapa bingkai sebelum foto supaya uji cepat (aman karena --fixed-fps, tanpa partikel GPU)
+		if DisplayServer.get_name() != "headless": RenderingServer.render_loop_enabled = _foto < .14
+		if _foto <= 0 and not Permainan.berganti and s:
+			_foto = float(arg.foto); jepret("b%d_%d_%06.1f" % [Permainan.bab, Permainan.bagian, t])
+	if Permainan.berganti or s == null: lepas(); return
+	if s.name == "Menu":
+		if _uji_simpan: _uji_simpan = false; catat("simpan->lanjut: bab %d bagian %d" % [Permainan._baca(Permainan.BERKAS).bab, Permainan._baca(Permainan.BERKAS).bagian]); s._v.get_child(1).pressed.emit(); return
+		akhir("SELESAI sampai menu lagi. bukti %d" % Permainan.jumlah_bukti()); return
+	if not s is BabDasar: return
+	if arg.has("sampai") and Permainan.bab > int(arg.sampai): akhir("SELESAI bab %s, bukti %d %s" % [arg.sampai, Permainan.jumlah_bukti(), Permainan.bukti]); return
+	if arg.has("henti") and Permainan.bagian >= int(arg.henti): akhir("SELESAI bagian"); return
+	var b := "%d.%d" % [Permainan.bab, Permainan.bagian]
+	if b != _bagian:
+		_bagian = b; _t_bagian = t; _rute = PackedVector3Array(); catat("bagian %s  bukti=%d" % [b, Permainan.jumlah_bukti()])
+		if arg.has("simpan") and Permainan.bagian == 1: _uji_simpan = true; Permainan.ke_menu(); return
+	if t - _t_bagian > float(arg.get("batas", 420)): akhir("MACET di %s pos=%s sasaran=%s aksi=%s" % [b, s.pemain.global_position, s.sasaran, s.sasaran_aksi]); return
+	if arg.has("cepat") and Hud.L.teks.text != "" and s.film: Hud.lewati = true
+	if s.sasaran_aksi.begins_with("tekan:"):
+		lepas()
+		if _jeda_tekan <= 0: _jeda_tekan = .7; klik(s.sasaran_aksi.substr(6))
+		return
+	if Hud.L.foto.visible or Hud.L.benda.visible: lepas(); return
+	if Hud.L.pilih.visible: lepas(); Hud._pilihan_hasil = int(arg.get("pilih", 0)); return
+	if s.film or not s.pemain.kendali: lepas(); return
+	_main(s, dt)
+
+func _main(s: BabDasar, dt: float) -> void:
+	var p: Vector3 = s.pemain.global_position
+	var musuh: Penjaga = null; var jm := 1e9; var dikejar := false
+	for g in s.penjaga:
+		if g.aktif():
+			var d := g.global_position.distance_to(p)
+			if d < jm: jm = d; musuh = g
+			if g.keadaan == Penjaga.KEJAR: dikejar = true
+	# sengaja tertangkap sekali per bab
+	if arg.has("tangkap") and musuh and not sudah_tangkap.has(Permainan.bab) and not s.get("tanpa_tangkap"):
+		_ke(s, musuh.global_position, true, dt, false)
+		if Permainan.jumlah_tertangkap > tertangkap: pass
+		return
+	var tuju = s.sasaran; var aksi := s.sasaran_aksi
+	if not dikejar and not s.uji_lari:
+		for i in s.interaksi:
+			if is_instance_valid(i) and i.nyala and i.no_bukti > 0 and not Permainan.bukti[i.no_bukti - 1]: tuju = i.global_position; aksi = "E"
+	if tuju == null: lepas(); return
+	var i := s.terdekat()
+	if aksi != "" and i and i.global_position.distance_to(tuju) < .3:
+		lepas()
+		if _jeda_tekan <= 0: _jeda_tekan = .6; klik("pakai" if aksi == "E" else "kilat")
+		return
+	if dikejar and musuh and jm < 5.5 and Permainan.kilat > 0 and musuh.keadaan == Penjaga.KEJAR and not musuh.kebal_kilat and _jeda_tekan <= 0:
+		s.pemain.yaw = atan2(musuh.global_position.x - p.x, musuh.global_position.z - p.z); _jeda_tekan = 1.0; klik("kilat"); return
+	_ke(s, tuju, s.uji_lari or (dikejar and not s.warga_peka), dt, not s.uji_lari and not dikejar)
+
+func _ke(s: BabDasar, tuju: Vector3, lari: bool, dt: float, hati: bool) -> void:
+	var p: Vector3 = s.pemain.global_position
+	_ulang -= dt
+	if _ulang <= 0 or _rute.is_empty():
+		_ulang = .35
+		if hati: _panaskan(s)
+		elif _panas.size(): _dingin(s)
+		_rute = PackedVector3Array()
+		if s._kisi:
+			for q in s._kisi.get_point_path(s._sel(p), s._sel(tuju), true): _rute.append(Vector3(q.x, 0, q.y))
+		else: _rute.append(tuju)
+	while _rute.size() > 1 and Vector2(_rute[0].x - p.x, _rute[0].z - p.z).length() < .45: _rute.remove_at(0)
+	if _rute.is_empty(): lepas(); return
+	var q := _rute[0] if _rute.size() > 1 else tuju
+	if hati and s._kisi:
+		var sini := _panas.has(s._sel(p)); var nanti := false
+		for k in mini(4, _rute.size()): nanti = nanti or _panas.has(s._sel(_rute[k]))
+		if nanti and not sini and _diam < 25: _diam += dt; lepas(); return
+	_diam = maxf(0, _diam - dt * .3)
+	s.pemain.yaw = atan2(q.x - p.x, q.z - p.z); s.pemain.pitch = -.06
+	tahan("maju", true); tahan("lari", lari)
+	_macet = _macet + dt if p.distance_to(_pos) < .02 else 0.0
+	if _macet > .8: s.pemain.yaw += randf_range(-1.6, 1.6)
+	if _macet > 1.3: _macet = 0
+	_pos = p
+
+func _dingin(s: BabDasar) -> void:
+	for c in _panas:
+		if s._kisi.is_in_boundsv(c): s._kisi.set_point_weight_scale(c, 1.0)
+	_panas = {}
+
+func _panaskan(s: BabDasar) -> void:
+	if s._kisi == null: return
+	_dingin(s)
+	for g in s.penjaga:
+		if not g.aktif() or g.buta: continue
+		var r := g.jarak_lihat + 1.0; var c: Vector2 = s._kisi.cell_size
+		for x in range(-ceili(r / c.x), ceili(r / c.x) + 1): for y in range(-ceili(r / c.y), ceili(r / c.y) + 1):
+			var v := Vector3(x * c.x, 0, y * c.y); var d := v.length()
+			if d > r: continue
+			if d > 2.2 and absf(wrapf(atan2(v.x, v.z) - g.rotation.y, -PI, PI)) > g.kerucut + .25: continue
+			var k := Vector2i(((Vector2(g.global_position.x + v.x, g.global_position.z + v.z) - s._kisi.offset) / c).round())
+			if s._kisi.is_in_boundsv(k) and not _panas.has(k) and s.garis_bebas(g.global_position + Vector3(0, 1.6, 0), g.global_position + v + Vector3(0, 1.2, 0)): _panas[k] = 1; s._kisi.set_point_weight_scale(k, 14.0)
+
+func _statistik(s) -> void:
+	if Permainan.jumlah_tertangkap > tertangkap:
+		tertangkap = Permainan.jumlah_tertangkap; sudah_tangkap[Permainan.bab] = 1; catat("TERTANGKAP di bab %d bagian %d -> ulang" % [Permainan.bab, Permainan.bagian])
+	if s == null or Permainan.berganti: return
+	var m: Dictionary = maks.get_or_add(Permainan.bab, {"gambar": 0, "segitiga": 0, "statis_mb": 0.0, "video_mb": 0.0, "rss_mb": 0.0})
+	if RenderingServer.render_loop_enabled and s is BabDasar:
+		var v := get_viewport().get_viewport_rid(); var g := [0, 0]
+		for k in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+			g[0] += RenderingServer.viewport_get_render_info(v, k, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME); g[1] += RenderingServer.viewport_get_render_info(v, k, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+		if g[0] > m.gambar: m.gambar = g[0]; m["di"] = "%d@%.0f" % [Permainan.bagian, t]; m["benda"] = RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		m.segitiga = maxi(m.segitiga, g[1])
+	m.statis_mb = maxf(m.statis_mb, OS.get_static_memory_usage() / 1048576.0); m.video_mb = maxf(m.video_mb, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0)
+	if Engine.get_process_frames() % 60 == 0:
+		var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+		for i in 30:
+			var l := f.get_line() if f else ""
+			if l.begins_with("VmRSS"): m.rss_mb = maxf(m.rss_mb, l.to_int() / 1024.0)
+
+func akhir(x: String) -> void:
+	selesai = true; lepas(); catat(x)
+	for b in maks: print("[stat] bab %d %s" % [b, maks[b]])
+	print("[uji] tertangkap: ", sudah_tangkap.keys())
+	get_tree().quit(0 if x.begins_with("SELESAI") else 3)
