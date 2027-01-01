@@ -1,0 +1,5 @@
+.godot/
+*.tmp
+*.zip
+*.tpz
+build/
