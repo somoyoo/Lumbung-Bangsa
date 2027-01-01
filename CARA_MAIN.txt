@@ -1,0 +1,37 @@
+LUMBUNG BANGSA
+Bagian 1: Nasi Kotak Merah
+
+CARA MEMBUKA DI WINDOWS
+Cara A (paling mudah): klik dua kali LumbungBangsa.exe.
+  Kalau Windows memberi peringatan, pilih "More info" lalu "Run anyway".
+Cara B (lewat Godot 4.4.1):
+  1. Buka Godot, pilih Import.
+  2. Pilih berkas game/project.godot, lalu Import & Edit.
+  3. Tunggu sampai selesai memuat (pertama kali agak lama), lalu tekan F5.
+
+CARA MEMASANG DI ANDROID
+  1. Salin LumbungBangsa.apk ke HP, lalu ketuk berkasnya.
+  2. Izinkan "pasang dari sumber ini" kalau ditanya.
+  3. Mainkan dengan HP posisi mendatar.
+
+TOMBOL DI PC
+  W A S D     jalan
+  Mouse       kamera
+  Tahan Shift lari (berisik, penjaga dengar)
+  E           periksa / ambil
+  F           kilat kamera, 3 kali tiap bab
+  Esc         jeda
+
+TOMBOL DI ANDROID
+  Geser sisi kiri layar   jalan
+  Geser sisi kanan layar  kamera
+  Tombol E, F, LARI       sama seperti di PC
+  Tombol II               jeda
+
+PETUNJUK
+  Ikon mata: kosong = aman, kuning = dicurigai, merah = ketahuan.
+  Bara jongkok sendiri di dekat peti atau benda untuk sembunyi.
+  Kalau tertangkap, permainan langsung ulang dari bagian terakhir.
+  Permainan tersimpan sendiri tiap bagian. Pilih "Lanjutkan" di menu.
+  Kumpulkan 12 bukti untuk membuka adegan tambahan di akhir.
+  Kalau terasa berat: Pengaturan > Grafis > Rendah.

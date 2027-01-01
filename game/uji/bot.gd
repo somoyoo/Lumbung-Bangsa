@@ -31,12 +31,28 @@ func _ready() -> void:
 
 func catat(x) -> void: print("[uji %7.1f] %s" % [t, x])
 
+func _jari(i: int, pos: Vector2, y: bool) -> void:
+	var e := InputEventScreenTouch.new(); e.index = i; e.position = pos; e.pressed = y; Input.parse_input_event(e)
+
 func klik(a: String) -> void:
+	# "sentuh": semua lewat jari di layar, seperti di Android
+	if arg.has("sentuh"):
+		var d := Hud._tombol_sentuh()
+		if not d.has(a): catat("TOMBOL SENTUH TIDAK ADA: " + a); return
+		for y in [true, false]: _jari.call_deferred(3, d[a][0], y)
+		return
 	for y in [true, false]: var e := InputEventAction.new(); e.action = a; e.pressed = y; (func(): Input.parse_input_event(e)).call_deferred()
 
 func tahan(a: String, y: bool) -> void:
 	if _tahan.get(a, false) == y: return
 	_tahan[a] = y
+	if arg.has("sentuh"):
+		if a == "lari":
+			_jari(2, Hud._tombol_sentuh().get("lari", [Vector2(1030, 600)])[0], y)
+		else:
+			_jari(0, Vector2(150, 570), y)
+			if y: var g := InputEventScreenDrag.new(); g.index = 0; g.position = Vector2(150, 480); g.relative = Vector2(0, -90); Input.parse_input_event(g)
+		return
 	if y: Input.action_press(a)
 	else: Input.action_release(a)
 
@@ -54,6 +70,7 @@ func _process(dt: float) -> void:
 	if not mulai:
 		if t < 1.5 or s == null: return
 		mulai = true
+		if arg.has("sentuh"): Permainan.setelan.sentuh = 1; Permainan.setelan_berubah.emit()
 		if arg.has("foto"): jepret("00_menu")
 		if arg.has("mulai"): Permainan.baru(); (func(): if arg.has("penuh"): Permainan.bukti.fill(true)).call(); Permainan.ke_bab(int(arg.mulai), int(arg.get("bagian", 0)))
 		else: s._v.get_child(0).pressed.emit()
