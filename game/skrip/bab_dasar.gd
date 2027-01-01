@@ -243,10 +243,11 @@ func sampai_z(z: float, kurang := true, x := 0.0) -> void:
 	while film or (pemain.global_position.z > z if kurang else pemain.global_position.z < z): await get_tree().physics_frame
 	sasaran = null
 
-func bukti(n: int, ket := "", jepret := true) -> void:
+func bukti(n: int, ket := "", jepret := true, pakai_kilat := true) -> void:
 	var g: Texture2D = null
 	if jepret:
-		cahaya_kilat(.3); await jeda(.06)
+		if pakai_kilat: cahaya_kilat(.3)
+		await jeda(.06)
 		if DisplayServer.get_name() != "headless":
 			Hud.visible = false; RenderingServer.render_loop_enabled = true   # penguji mematikan gambar di sela foto
 			await RenderingServer.frame_post_draw

@@ -4,6 +4,7 @@ extends Node
 
 var arg := {}
 var t := 0.0
+var _bukan_bab := 0.0
 var _foto := 0.0
 var _rute := PackedVector3Array()
 var _ulang := 0.0
@@ -54,7 +55,7 @@ func _process(dt: float) -> void:
 		if t < 1.5 or s == null: return
 		mulai = true
 		if arg.has("foto"): jepret("00_menu")
-		if arg.has("mulai"): Permainan.baru(); Permainan.ke_bab(int(arg.mulai), int(arg.get("bagian", 0)))
+		if arg.has("mulai"): Permainan.baru(); (func(): if arg.has("penuh"): Permainan.bukti.fill(true)).call(); Permainan.ke_bab(int(arg.mulai), int(arg.get("bagian", 0)))
 		else: s._v.get_child(0).pressed.emit()
 		return
 	_statistik(s)
@@ -68,7 +69,11 @@ func _process(dt: float) -> void:
 	if s.name == "Menu":
 		if _uji_simpan: _uji_simpan = false; catat("simpan->lanjut: bab %d bagian %d" % [Permainan._baca(Permainan.BERKAS).bab, Permainan._baca(Permainan.BERKAS).bagian]); s._v.get_child(1).pressed.emit(); return
 		akhir("SELESAI sampai menu lagi. bukti %d" % Permainan.jumlah_bukti()); return
-	if not s is BabDasar: return
+	if not s is BabDasar:
+		_bukan_bab += dt
+		if _bukan_bab > 70: akhir("MACET: adegan %s bukan bab" % s.name)
+		return
+	_bukan_bab = 0
 	if arg.has("sampai") and Permainan.bab > int(arg.sampai): akhir("SELESAI bab %s, bukti %d %s" % [arg.sampai, Permainan.jumlah_bukti(), Permainan.bukti]); return
 	if arg.has("henti") and Permainan.bagian >= int(arg.henti): akhir("SELESAI bagian"); return
 	var b := "%d.%d" % [Permainan.bab, Permainan.bagian]

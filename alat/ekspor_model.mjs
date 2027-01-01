@@ -9,6 +9,7 @@ async function simpan(root,nama){const e=new GLTFExporter;const a=await e.parseA
 const DAFTAR={
  bara:{q:.85,jenis:'parka',jenggot:.22},
  lintang:{q:.85,jenis:'sma',fem:1,skin:'#d9a27c',hair:'#1a1416'},
+ lintang_polos:{q:.85,jenis:'sma',fem:1,skin:'#d9a27c',hair:'#1a1416',polos:1},
  garuda:{q:.62,jenis:'garuda'},
  sangkala:{q:.75,jenis:'garuda',kolonel:1},
  polisi:{q:.7,jenis:'umum',skin:'#b98058',atas:'#8a7448',bawah:'#4a3c26',bw:'celana',lengan:'pendek',sabuk:'#1e1712',polisi:1,topi:'polisi',gemuk:1.14,sepatu:'#141110'},

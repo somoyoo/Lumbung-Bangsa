@@ -217,7 +217,7 @@ func _buat_foto() -> void:
 		var l := _label(q[0], "", q[1], q[2], q[0] != "foto_k", c); l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = q[3]; l.offset_bottom = q[3] + 44; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func foto(gambar: Texture2D, no: int, nama: String, ket := "") -> void:
-	L.teks.text = ""; L.foto_g.texture = gambar; L.foto_g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if gambar == null or gambar.get_width() > 1100 else TextureRect.STRETCH_SCALE; L.foto_n.text = "BUKTI %d DARI 12" % no; L.foto_t.text = nama; L.foto_k.text = ket
+	L.teks.text = ""; L.foto_g.texture = gambar; L.foto_g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if gambar == null or gambar.get_width() > 1100 else (TextureRect.STRETCH_KEEP_ASPECT_CENTERED if gambar.get_height() > gambar.get_width() else TextureRect.STRETCH_SCALE); L.foto_n.text = "BUKTI %d DARI 12" % no; L.foto_t.text = nama; L.foto_k.text = ket
 	L.foto.visible = true; L.foto_b.scale = Vector2(1.15, 1.15); create_tween().tween_property(L.foto_b, "scale", Vector2.ONE, .35).set_trans(Tween.TRANS_CUBIC)
 	await _tunggu_tutup(3.6 + ket.length() * .04)
 	L.foto.visible = false

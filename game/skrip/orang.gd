@@ -89,7 +89,7 @@ static func buat(model: String, sk := 1.0) -> Orang:
 	o.badan.material_override = bahan(); o.badan.extra_cull_margin = 0.6
 	for i in o._sk.get_bone_count(): o._t[String(o._sk.get_bone_name(i))] = i
 	o._waktu = randf() * 10.0
-	o.rok = model in ["lintang", "warga2", "warga3", "busari", "purbasari", "ratri"]
+	o.rok = model in ["lintang", "lintang_polos", "warga2", "warga3", "busari", "purbasari", "ratri"]
 	if not model in ["garuda", "sangkala"]: o.wajah(0, 0, 0)
 	# bayangan kaki murah
 	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(1.0, 1.0) * sk; qm.orientation = PlaneMesh.FACE_Y
@@ -111,8 +111,8 @@ static func bahan() -> StandardMaterial3D:
 	return _mat
 
 func jadi_hantu() -> void:
-	var m: StandardMaterial3D = bahan().duplicate(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-	m.albedo_color = Color(.75, .88, 1.0, 0.62); m.emission_enabled = true; m.emission = Color(.25, .38, .5); m.emission_energy_multiplier = 0.5
+	# tidak tembus pandang penuh: di renderer Compatibility urutan wajah/rambut akan kacau
+	var m: StandardMaterial3D = bahan().duplicate(); m.albedo_color = Color(.72, .86, 1.0); m.emission_enabled = true; m.emission = Color(.16, .26, .38); m.emission_energy_multiplier = 0.7; m.rim = 1.0; m.rim_tint = .1
 	badan.material_override = m; badan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## tempelkan benda pada tulang
