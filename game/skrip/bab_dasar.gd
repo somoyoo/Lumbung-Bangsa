@@ -30,6 +30,10 @@ var hantam_kilat := Callable()
 var kuat_kilat := 7.0
 var isi_kuat := .7                   ## cahaya lembut di dekat kamera supaya wajah terbaca saat adegan
 var _isi: OmniLight3D
+var batas := Rect2()                 ## x,z: pemain tidak bisa berjalan melewati ini (kosong = bebas)
+var batas_teks := ""
+var _mentok := 0.0
+var jalan_keluar: Array = []                ## jalan keluar yang sedang berlaku (lihat keluar_lewat)
 
 func _ready() -> void:
 	bg = Bangun.new(self, 31 + Permainan.bab)
@@ -132,6 +136,7 @@ func _kamera() -> void:
 func _process(dt: float) -> void:
 	_isi.visible = film and isi_kuat > 0 and _gcam.has("p"); _isi.light_energy = isi_kuat
 	_t += dt; _goyang *= exp(-dt * 5.0); _kamera()
+	_mentok -= dt
 	if film: return
 	var m := 0.0; var merah := false
 	for p in penjaga:
@@ -237,6 +242,39 @@ func sampai(p: Vector3, r: float) -> void:
 	sasaran = p; sasaran_aksi = ""
 	while Vector2(pemain.global_position.x - p.x, pemain.global_position.z - p.z).length() > r or film: await get_tree().physics_frame
 	sasaran = null
+
+## Ikuti jalur, tetapi tidak harus menginjak setiap titik: titik yang terlewat dianggap selesai, hanya yang terakhir wajib.
+## kejadian: {nomor titik: Callable} dijalankan saat titik itu tercapai atau terlewat.
+func lewat(titik: Array, r: float, kejadian := {}) -> void:
+	var i := 0; sasaran_aksi = ""
+	while i < titik.size():
+		sasaran = titik[i]; await get_tree().physics_frame
+		if film: continue
+		var p := Vector3(pemain.global_position.x, 0, pemain.global_position.z); var j := i
+		for k in range(i, titik.size()): if p.distance_to(titik[k]) < r: j = k + 1
+		if j == i and i + 1 < titik.size() and p.distance_to(titik[i + 1]) < .85 * titik[i].distance_to(titik[i + 1]): j = i + 1
+		for k in range(i, j): if kejadian.has(k): kejadian[k].call()
+		i = j
+	sasaran = null
+
+## Selesai begitu pemain mencapai SALAH SATU jalan keluar: [{"p": titik, "r": jari-jari, "n": arah ke luar}].
+## Keluar dari daerah kampung lewat mana pun juga dihitung.
+func keluar_lewat(daftar: Array, daerah: Rect2) -> Dictionary:
+	jalan_keluar = daftar; sasaran_aksi = ""; var hasil := {}
+	while hasil.is_empty():
+		await get_tree().physics_frame
+		if film: continue
+		var p := Vector3(pemain.global_position.x, 0, pemain.global_position.z); var dekat: Dictionary = daftar[0]
+		for q in daftar: if p.distance_to(q.p) < p.distance_to(dekat.p): dekat = q
+		sasaran = dekat.p
+		if p.distance_to(dekat.p) < dekat.r or not daerah.has_point(Vector2(p.x, p.z)): hasil = dekat
+	sasaran = null; jalan_keluar = []
+	return hasil
+
+## pemain menabrak batas daerah
+func mentok() -> void:
+	if _mentok > 0 or batas_teks == "" or Hud.L.teks.text != "": return
+	_mentok = 7.0; teks("BARA", batas_teks)
 
 func sampai_z(z: float, kurang := true, x := 0.0) -> void:
 	sasaran = Vector3(x, 0, z + (-.8 if kurang else .8)); sasaran_aksi = ""

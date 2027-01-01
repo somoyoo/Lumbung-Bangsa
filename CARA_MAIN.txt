@@ -13,6 +13,7 @@ CARA MEMASANG DI ANDROID
   1. Salin LumbungBangsa.apk ke HP, lalu ketuk berkasnya.
   2. Izinkan "pasang dari sumber ini" kalau ditanya.
   3. Mainkan dengan HP posisi mendatar.
+  Versi 1.1 bisa dipasang menimpa versi 1.0. Simpanan tetap ada.
 
 TOMBOL DI PC
   W A S D     jalan
@@ -29,6 +30,9 @@ TOMBOL DI ANDROID
   Tombol II               jeda
 
 PETUNJUK
+  Titik kuning kecil dengan angka meter menunjukkan arah tujuan.
+  (Bisa dimatikan: Pengaturan > Penunjuk arah.)
+  Di kampung, keluar lewat gapura atau pagar bolong mana pun. Langsung lanjut.
   Ikon mata: kosong = aman, kuning = dicurigai, merah = ketahuan.
   Bara jongkok sendiri di dekat peti atau benda untuk sembunyi.
   Kalau tertangkap, permainan langsung ulang dari bagian terakhir.

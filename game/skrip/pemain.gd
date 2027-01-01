@@ -21,6 +21,7 @@ var jarak_kam := 1.9
 var tinggi_kam := 1.58
 var goyang := 0.0
 var licin := false
+var mati := false             ## adegan khusus: tubuh digerakkan sepenuhnya oleh bab
 var bahan_langkah := "langkah_beton"
 var _t := 0.0
 var _lis := 0.0
@@ -59,8 +60,8 @@ func putar_kamera(d: Vector2) -> void:
 	var s: float = Permainan.setelan.tetikus
 	yaw = wrapf(yaw - d.x * s, -PI, PI); pitch = clampf(pitch - d.y * s, -.95, .75)
 
-func _physics_process(dt: float) -> void:
-	_t += dt
+## gerak dihitung tiap bingkai layar (bukan 30x per detik) supaya tidak tersendat di layar 60/90/120 Hz
+func _gerak(dt: float) -> void:
 	var m := Vector2.ZERO
 	berlari = false
 	if kendali:
@@ -73,11 +74,15 @@ func _physics_process(dt: float) -> void:
 	var v := (LARI if berlari else (1.25 if jongkok else JALAN)) * laju_kali
 	velocity = velocity.lerp(arah * v, 1.0 - exp(-dt * (2.6 if licin else 11.0)))
 	if velocity.length() < .03: velocity = Vector3.ZERO
-	var y0 := global_position.y
-	move_and_slide()
-	global_position.y = y0
+	if velocity != Vector3.ZERO:
+		var y0 := global_position.y
+		move_and_slide()
+		global_position.y = y0
+		if kendali and bab.batas.has_area():
+			var q := Vector3(clampf(global_position.x, bab.batas.position.x, bab.batas.end.x), y0, clampf(global_position.z, bab.batas.position.y, bab.batas.end.y))
+			if q.distance_to(global_position) > .001: global_position = q; bab.mentok()
 	if arah.length() > .1:
-		orang.rotation.y = lerp_angle(orang.rotation.y, atan2(arah.x, arah.z), 1.0 - exp(-dt * 9.0))
+		orang.rotation.y = lerp_angle(orang.rotation.y, atan2(arah.x, arah.z), 1.0 - exp(-dt * 12.0))
 	elif kendali and absf(angle_difference(orang.rotation.y, yaw)) > 1.0:
 		orang.rotation.y = lerp_angle(orang.rotation.y, yaw, 1.0 - exp(-dt * 3.0))
 	if kendali and orang.gaya in ["senter", "jongkok", "santai"]:
@@ -89,6 +94,8 @@ func _physics_process(dt: float) -> void:
 		_bunyi = .35; bab.dengar(global_position, 12.0)
 
 func _process(dt: float) -> void:
+	dt = minf(dt, .1); _t += dt
+	if not mati: _gerak(dt)
 	if kendali: _ikut(1.0 - exp(-dt * 16.0))
 	var nyala: bool = senter_nyala and not (jongkok and bab.ada_penjaga_aktif())
 	_lis = lerpf(_lis, 1.0 if nyala and orang.visible else 0.0, 1.0 - exp(-dt * 10.0))
@@ -115,10 +122,10 @@ func _ikut(k: float) -> void:
 	var mau := jarak_kam
 	h = ruang.intersect_ray(PhysicsRayQueryParameters3D.create(bahu, bahu - d * (jarak_kam + .25), 1))
 	if h: mau = maxf(.35, bahu.distance_to(h.position) - .25)
-	_jk = mau if mau < _jk else lerpf(_jk, mau, minf(1, k * .35))
-	goyang = lerpf(goyang, 0, .08)
+	_jk = lerpf(_jk, mau, minf(1, k * (1.9 if mau < _jk else .35)))
+	goyang = lerpf(goyang, 0, k * .2)
 	var g := Vector3(sin(_t * 31) * .03, cos(_t * 37) * .03, 0) * goyang
 	kam.global_position = bahu - d * _jk + g
 	kam.look_at(bahu + d * 6.0)
-	kam.fov = lerpf(kam.fov, 64.0 if berlari else 58.0, .08)
+	kam.fov = lerpf(kam.fov, 64.0 if berlari else 58.0, k * .2)
 	orang.badan.transparency = 0.0 if _jk > .8 else .6

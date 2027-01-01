@@ -28,6 +28,30 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var k := a.split("="); arg[k[0]] = k[1] if k.size() > 1 else "1"
 	print("[uji] mulai ", arg)
+	if arg.has("samping"): process_priority = 100   # sesudah kamera pemain
+
+## "samping": lihat langkah dari samping
+func _samping(s) -> void:
+	var o: Orang = s.pemain.orang; var b := Vector3(cos(o.rotation.y), 0, -sin(o.rotation.y)) * (1.0 if arg.samping == "1" else -1.0); s._isi.visible = true; s._isi.light_energy = 2.0
+	s.kam.global_position = o.global_position + b * 1.9 + Vector3(0, .8, 0); s.kam.look_at(o.global_position + Vector3(0, .85, 0)); s.kam.fov = 62
+
+# ---- ukuran kehalusan gerak: jatah gerak tiap bingkai, loncatan kaki, kaki meluncur, beban skrip
+var _hl := {"n": 0, "j": 0.0, "j2": 0.0, "loncat": 0, "luncur": 0.0, "nl": 0, "ms": 0.0, "nm": 0, "msmaks": 0.0}
+var _hp := Vector3.ZERO
+var _hkaki := {}
+func _halus(s, dt: float) -> void:
+	_hl.ms += Performance.get_monitor(Performance.TIME_PROCESS) * 1000; _hl.nm += 1
+	var o: Orang = s.pemain.orang; var p: Vector3 = o.global_position; var d := Vector2(p.x - _hp.x, p.z - _hp.z).length(); _hp = p
+	if s.film or s.pemain.velocity.length() < 1.5 or s.pemain.berlari or s.pemain.get_slide_collision_count() > 0: _hkaki = {}; return
+	var v: float = d / dt; _hl.n += 1; _hl.j += v; _hl.j2 += v * v
+	var rel := {}; var dunia := {}
+	for k in ["lR_h", "lL_h"]: dunia[k] = o.tulang_dunia(k); rel[k] = o.to_local(dunia[k])
+	if _hkaki.size():
+		for k in rel:
+			if absf(rel[k].z - _hkaki.rel[k].z) / dt > 7.0: _hl.loncat += 1
+		var b: String = "lR_h" if rel.lR_h.y < rel.lL_h.y else "lL_h"
+		_hl.luncur += Vector2(dunia[b].x - _hkaki.dunia[b].x, dunia[b].z - _hkaki.dunia[b].z).length() / dt; _hl.nl += 1
+	_hkaki = {"rel": rel, "dunia": dunia}
 
 func catat(x) -> void: print("[uji %7.1f] %s" % [t, x])
 
@@ -76,6 +100,8 @@ func _process(dt: float) -> void:
 		else: s._v.get_child(0).pressed.emit()
 		return
 	_statistik(s)
+	if arg.has("halus") and s is BabDasar and not Permainan.berganti: _halus(s, dt)
+	if arg.has("samping") and s is BabDasar and not s.film: _samping(s)
 	if arg.has("foto"):
 		_foto -= dt
 		# gambar hanya beberapa bingkai sebelum foto supaya uji cepat (aman karena --fixed-fps, tanpa partikel GPU)
@@ -125,6 +151,8 @@ func _main(s: BabDasar, dt: float) -> void:
 	if not dikejar and not s.uji_lari:
 		for i in s.interaksi:
 			if is_instance_valid(i) and i.nyala and i.no_bukti > 0 and not Permainan.bukti[i.no_bukti - 1]: tuju = i.global_position; aksi = "E"
+	if arg.has("pintu") and s.jalan_keluar.size(): tuju = s.jalan_keluar[int(arg.pintu) % s.jalan_keluar.size()].p
+	if arg.has("ke"): var q: PackedStringArray = arg.ke.split(","); tuju = Vector3(float(q[0]), 0, float(q[1])); aksi = ""   # sengaja keluyuran
 	if s.teman and s.teman.global_position.distance_to(p) > 2.9: tuju = s.teman.global_position; aksi = ""
 	if tuju == null: lepas(); return
 	var i := s.terdekat()
@@ -156,7 +184,7 @@ func _ke(s: BabDasar, tuju: Vector3, lari: bool, dt: float, hati: bool) -> void:
 		if nanti and not sini and _diam < 25: _diam += dt; lepas(); return
 	_diam = maxf(0, _diam - dt * .3)
 	s.pemain.yaw = atan2(q.x - p.x, q.z - p.z); s.pemain.pitch = -.06
-	tahan("maju", true); tahan("lari", lari)
+	tahan("maju", true); tahan("lari", lari or arg.has("lari"))
 	_macet = _macet + dt if p.distance_to(_pos) < .02 else 0.0
 	if _macet > .8: s.pemain.yaw += randf_range(-1.6, 1.6)
 	if _macet > 1.3: _macet = 0
@@ -201,5 +229,6 @@ func _statistik(s) -> void:
 func akhir(x: String) -> void:
 	selesai = true; lepas(); catat(x)
 	for b in maks: print("[stat] bab %d %s" % [b, maks[b]])
+	if _hl.n > 0: var r: float = _hl.j / _hl.n; print("[halus] laju rata2 %.2f m/d, naik-turun %.0f%%, kaki meloncat %d dari %d bingkai, telapak meluncur %.2f m/d, skrip %.2f ms" % [r, 100 * sqrt(maxf(0, _hl.j2 / _hl.n - r * r)) / r, _hl.loncat, _hl.n, _hl.luncur / maxi(1, _hl.nl), _hl.ms / _hl.nm])
 	print("[uji] tertangkap: ", sudah_tangkap.keys())
 	get_tree().quit(0 if x.begins_with("SELESAI") else 3)

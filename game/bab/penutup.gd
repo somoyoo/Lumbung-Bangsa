@@ -27,7 +27,7 @@ func _process(dt: float) -> void:
 
 func bawah_air() -> void:
 	adegan(); Hud.gelap(1, 0); suasana("04141c", "3f7f92", .75, .06); isi_kuat = .5; Suara.latar("bawah_air", -6); Suara.musik("m_lintang", -8)
-	pemain.set_physics_process(false); pemain.global_position = Vector3.ZERO; bar.gaya = "raih"; bar.langkah_bunyi = ""; bar.langsung()
+	pemain.mati = true; pemain.global_position = Vector3.ZERO; bar.gaya = "raih"; bar.langkah_bunyi = ""; bar.langsung()
 	var sp := SphereMesh.new(); sp.radius = .02; sp.height = .04; sp.radial_segments = 8; sp.rings = 4; var mt := StandardMaterial3D.new(); mt.albedo_color = Color(.7, .9, 1, .5); mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.roughness = .1
 	for i in 26: var g := MeshInstance3D.new(); g.mesh = sp; g.material_override = mt; add_child(g); g.position = Vector3(randf_range(-1.6, 1.6), randf_range(-2.5, 3), randf_range(-1.2, 1.2)); g.scale = Vector3.ONE * randf_range(.4, 1.6); g.set_meta("v", randf_range(.2, .5)); gelembung.append(g)
 	bg.lampu(Vector3(.8, 2.6, 1.2), "9fe0f0", 2.2, 5)

@@ -69,6 +69,7 @@ var _g := 0.25
 var _gt := -1.0
 var _rebah := 0.0
 var _s := 0.0
+var _fase := 0.0            ## fase langkah 0..1 dst; dijumlah per bingkai supaya kaki tidak meloncat saat laju berubah
 var _w := 0.0
 var _lama := Vector3.INF
 var _waktu := 0.0
@@ -77,6 +78,7 @@ var _hp := 0.0
 var _hz := 0.0
 var _jejak := 0
 var _bingkai := 0
+var _sisa := 0.0
 var _hantu: Material
 var badan: MeshInstance3D
 
@@ -149,17 +151,21 @@ func _tangan(k: float) -> void:
 		for i in 4: _r("%s_f%d" % [a, i], 0, 0, d * (k * 1.45 + i * .04)); _r("%s_g%d" % [a, i], 0, 0, d * k * 1.55)
 		_r(a + "_t", -.75 + .35 * k, 0, d * (.25 + .9 * k))
 
-static func _langkah(s: float, off: float, lc: float, dt: float, up: float) -> Vector2:
-	var hf := lc * dt / 2.0; var u := fposmod(s / lc + off, 1.0)
-	if u < dt: return Vector2(hf - u * lc, 0)
-	var q := (u - dt) / (1.0 - dt)
-	return Vector2(lerpf(-hf, hf, q * q * (3 - 2 * q)), up * sin(PI * q))
+## satu kaki: x = maju/mundur, y = angkat, z = ujung kaki turun (+) atau naik (-)
+static func _langkah(fase: float, lc: float, dt: float, up: float) -> Vector3:
+	var hf := lc * dt / 2.0; var u := fposmod(fase, 1.0); const TUMIT := .055
+	if u < dt:
+		var p := u / dt; var naik := smoothstep(.62, 1.0, p); var tapak := 1.0 - smoothstep(0.0, .16, p)
+		return Vector3(hf - u * lc, TUMIT * naik, .48 * naik - .24 * tapak)
+	var q := (u - dt) / (1.0 - dt); var m := -lc * (1.0 - dt) * .55; var q2 := q * q; var q3 := q2 * q
+	var x := -hf * (2 * q3 - 3 * q2 + 1) + m * (q3 - 2 * q2 + q) + hf * (3 * q2 - 2 * q3) + m * (q3 - q2)
+	return Vector3(x, TUMIT * (1 - q) * (1 - q) + up * sin(PI * q), lerpf(.48, -.24, smoothstep(0.0, .9, q)) + .30 * sin(PI * minf(1.0, q * 1.6)) * (1 - q))
 
-func _kaki(l: String, dz: float, hy: float, lift: float, jar: float) -> void:
+func _kaki(l: String, dz: float, hy: float, lift: float, jar: float, ujung := 0.0) -> void:
 	var dy := hy - .045 - (.075 + lift); var d := minf(Vector2(dz, dy).length(), PAHA + BETIS - .004)
 	var ph := PI - 2 * asin(clampf(d / 2 / PAHA, -1, 1)); var be := atan2(dz, dy)
 	_r(l + "_u", -(be + ph / 2), 0, jar, EULER_ORDER_ZXY); _r(l + "_e", ph)
-	_r(l + "_h", -(ph / 2 - be) + (.5 * minf(1, lift * 8) if lift > 0 else 0.0))
+	_r(l + "_h", -(ph / 2 - be) + ujung)
 
 func langsung() -> void:
 	_campur(1.0); _lama = global_position
@@ -172,12 +178,13 @@ func _campur(k: float) -> void:
 
 func _process(dt: float) -> void:
 	if beku or not is_visible_in_tree(): return
-	_bingkai += 1
+	# tokoh yang jauh cukup dihitung tiap 2-3 bingkai (meringankan HP)
+	_bingkai += 1; _sisa += dt
 	var kam := get_viewport().get_camera_3d()
 	if kam:
-		var j := kam.global_position.distance_squared_to(global_position)
-		if j > 500.0 and _bingkai % 3 != 0: return
-		if j > 500.0: dt *= 3.0
+		var j := kam.global_position.distance_squared_to(global_position); var tiap := 1 if j < 36.0 else (2 if j < 220.0 else 4)
+		if tiap > 1 and (_bingkai + get_instance_id() / 64) % tiap != 0 and _sisa < .12: return
+	dt = _sisa; _sisa = 0.0
 	_waktu += dt
 	_campur(1.0 - exp(-dt * 9.0))
 	var p := global_position
@@ -189,19 +196,21 @@ func _process(dt: float) -> void:
 	_w = lerpf(_w, 1.0 if v > 0.12 and bisa else 0.0, 1.0 - exp(-dt * 9.0))
 	_s += geser / skala
 	var r := smoothstep(2.3, 3.5, v)
-	var lc := lerpf(lerpf(.82, 1.28, clampf(v / 1.6, 0, 1)), 2.35, r) * (.72 if rok else 1.0)
-	var DT := lerpf(.62, .38, r); var up := lerpf(.07, .20, r)
+	var lc := lerpf(lerpf(.80, 1.43, clampf(v / 1.75, 0, 1)), 2.45, r) * (.72 if rok else 1.0)
+	var DT := lerpf(lerpf(.64, .55, clampf(v / 1.75, 0, 1)), .38, r); var up := lerpf(.055, .20, r)
 	if gaya == "jongkok" or gaya == "berlutut": lc = .95; up = .09
-	var a := _langkah(_s, 0, lc, DT, up) * _w; var b := _langkah(_s, .5, lc, DT, up) * _w
+	_fase += geser / skala / lc
+	var a := _langkah(_fase, lc, DT, up) * _w; var b := _langkah(_fase + .5, lc, DT, up) * _w
 	# bunyi langkah
 	if langkah_bunyi != "" and _w > .5:
-		var n := floori(_s / lc * 2.0)
+		var n := floori(_fase * 2.0)
 		if n != _jejak:
 			_jejak = n
 			Suara.efek3d(langkah_bunyi + str(randi() % 4), p, langkah_db + (9.0 if r > .5 else 0.0), 22.0 if r > .5 else 12.0, randf_range(.93, 1.07))
-	var hip := _hip - (.012 + .04 * r) * _w
+	var hip := _hip - (.006 + .045 * r) * _w
 	if (gaya == "jongkok" or gaya == "berlutut") and _w > 0: hip = lerpf(hip, .60, _w)
-	hip += .018 * cos(_s / lc * 4 * PI) * (1.0 + 1.2 * r) * _w
+	# jalan: panggul tertinggi saat kaki tepat di bawah badan; lari: sebaliknya
+	hip += lerpf(.024, -.038, r) * cos((_fase - DT * .5) * 4 * PI) * _w
 	var ay := (b.x - a.x) / (lc * DT)
 	var le := _lean + .22 * r * _w + .012 * sin(_waktu * 2.1)
 	var hpos := _sk.get_bone_rest(_t.hips).origin
@@ -218,7 +227,7 @@ func _process(dt: float) -> void:
 		for l in [["lR", -1.0], ["lL", 1.0]]:
 			_r(l[0] + "_u", .02 if _rebah > 0 else (-1.0 if gaya == "gantung" else -.15 + .1 * l[1]), 0, l[1] * .08, EULER_ORDER_ZXY); _r(l[0] + "_e", .18 if gaya != "gantung" else .9); _r(l[0] + "_h", .5)
 	else:
-		_kaki("lR", lerpf(_fR, 0, _w) + a.x + .55 * tendang, hip, a.y + .22 * tendang, -.03); _kaki("lL", lerpf(_fL, 0, _w) + b.x, hip, b.y, .03)
+		_kaki("lR", lerpf(_fR, 0, _w) + a.x + .55 * tendang, hip, a.y + .22 * tendang, -.03, a.z + .5 * tendang); _kaki("lL", lerpf(_fL, 0, _w) + b.x, hip, b.y, .03, b.z)
 	var kebelakang := -.3 if gaya in ["seret", "tiarap", "rangkak"] else 0.0
 	_r("sp", le * .45 + kebelakang * .5, -.14 * ay); _r("chest", le * .55 + kebelakang, putar_badan)
 	_r("neck", -le * .25 + kebelakang * 1.5)

@@ -13,6 +13,7 @@ for b in urut:
     for m in re.finditer(r'teks\("([^"]*)", "([^"]*)"|lihat\([^;\n]*?, "([^"]*)", "", "([^"]*)"', s):
         x = (m[1], m[2], "cerita") if m[1] is not None else ("BARA", m[4], "saat memeriksa: " + m[3])
         if x not in baris: baris.append(x)
+    for x in re.findall(r'batas_teks = "([^"]*)"', s): baris.append(("BARA", x, "keluar kampung terlalu dini"))
     if baris:
         o += [f"## {b.capitalize()}", "", "| Tokoh | Kalimat | Kapan |", "|---|---|---|"] + [f"| {a} | {t} | {k} |" for a, t, k in baris] + [""]; n += len(baris)
 o.append(f"Jumlah: {n} kalimat.")

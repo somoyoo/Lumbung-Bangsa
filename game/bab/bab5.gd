@@ -147,9 +147,7 @@ func gorong() -> void:
 	await teks("BARA", "Jalan besar penuh patroli. Aku lewat bawah.", bar)
 	main("Ikuti gorong-gorong. Lampu kuning menandai jalan")
 	lihat(Vector3(10.2, .3, .9), "Tas sekolah", "", "Tas sekolah. Isinya masih lengkap. Buku, penggaris, bekal."); lihat(Vector3(17.6, .3, -1.1), "Tas sekolah", "", "Tas lagi. Ada berapa anak yang dibawa lewat sini?"); lihat(Vector3(25.2, .3, 6.2), "Sobekan seragam", "", "Seragam sekolah Lintang. Bukan ukuran Lintang.")
-	await sampai(Vector3(14.5, 0, 0), 1.6); Suara.efek3d("kaki_banyak", Vector3(24, 1, 6), 0, 40); guncang(.12)
-	await sampai(Vector3(22.6, 0, 0), 1.6); Suara.efek3d("kaki_banyak", Vector3(24, 1, 20), 2, 40); ucap("ep09_01_bara")
-	await sampai(Vector3(24, 0, 14.6), 1.5)
+	await lewat([Vector3(14.5, 0, 0), Vector3(22.6, 0, 0), Vector3(24, 0, 14.6)], 1.6, {0: func(): Suara.efek3d("kaki_banyak", Vector3(24, 1, 6), 0, 40); guncang(.12), 1: func(): Suara.efek3d("kaki_banyak", Vector3(24, 1, 20), 2, 40); ucap("ep09_01_bara")})
 
 func kejaran() -> void:
 	adegan(); _suasana(false); Hud.gelap(0, .3); pemain.senter_nyala = true; bar.gaya = "senter"; bar.takut = .5; Permainan.kilat = 3; Suara.musik("")
@@ -159,7 +157,7 @@ func kejaran() -> void:
 	potong(Vector3(24.35, .62, 9.9), Vector3(24, .72, 7.6), 46, .8); create_tween().tween_property(rina.orang, "menganga", 1.3, 1.4); rina.orang.angguk = -.35; Suara.efek("jerit_makhluk", 0); guncang(.5); await ucap("ep09_05_bara")
 	pemain.taruh(Vector3(24, 0, 15.6), -PI / 2); bar.langsung(); rina.keadaan = Penjaga.PATROLI; kejar_terus = true; uji_lari = true; Suara.musik("m_kejar", -3); main("LARI! Ikuti lampu kuning")
 	rina.kejar(false); var bunyi := Suara.putar3d("kaki_banyak", rina, 2, 20); Hud.besar("F: kilat kamera menghentikannya dua detik", 24, 4.0); ucap("ep09_06_bara")
-	for i in range(1, JALAN_B.size()): await sampai(Vector3(JALAN_B[i][0] * P, 0, JALAN_B[i][1] * P), 2.0)
+	await lewat(JALAN_B.slice(1).map(func(q): return Vector3(q[0] * P, 0, q[1] * P)), 2.0)
 	uji_lari = false; bunyi.stop()
 
 func tindih() -> void:

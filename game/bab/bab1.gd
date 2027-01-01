@@ -134,7 +134,7 @@ func malam() -> void:
 	kam.far = 60; siapkan_kisi(Rect2(K.x - 13.5, -62, 27, 70), .5); warga_peka = true; tertangkap_teks = "MEREKA MEMEGANGIMU"
 	pemain.boleh_lari = true; pemain.senter_nyala = false; pemain.jarak_kam = 1.9; pemain.bahan_langkah = "langkah_tanah"; bar.gaya = "santai"
 	var b2 := Bangun.new(self)
-	for q in [[-2.2, 2.6, -5.5, "ffb766", 1.5, 7.5], [2.2, 2.6, -16.0, "ffb766", 1.3, 8], [-11.6, 2.3, -14.5, "7f9fe0", 1.0, 6.5], [1.5, 2.7, -28.3, "ffb766", 1.2, 7.5], [11.7, 2.4, -32, "7f9fe0", 1.0, 7], [11.7, 2.4, -46, "ffb766", 1.0, 7], [11.7, 2.4, -57, "7f9fe0", 1.1, 7]]: b2.lampu(K + Vector3(q[0], q[1], q[2]), q[3], q[4], q[5], .9)
+	for q in [[-2.2, 2.6, -5.5, "ffb766", 1.5, 7.5], [2.2, 2.6, -16.0, "ffb766", 1.3, 8], [-11.6, 2.3, -14.5, "7f9fe0", 1.0, 6.5], [1.5, 2.7, -28.3, "ffb766", 1.2, 7.5], [11.7, 2.4, -32, "7f9fe0", 1.0, 7], [11.7, 2.4, -46, "ffb766", 1.0, 7], [11.7, 2.2, -59.2, "ffc65a", 1.3, 6.5], [-12.4, 2.1, -25.8, "ffc65a", 1.4, 6], [-12.4, 2.1, -49.4, "ffc65a", 1.4, 6], [0, 3.1, -59.5, "ffc65a", 1.3, 7.5]]: b2.lampu(K + Vector3(q[0], q[1], q[2]), q[3], q[4], q[5], .9)
 	# tetangga di jalan, semua menatap rumah Bara
 	var n := 0
 	for q in [[-1.3, -8.5], [1.0, -9.6], [-.2, -12.0], [1.6, -6.2], [-1.6, -5.0], [-.9, -16.2], [1.2, -18.6], [.2, -21.0]]:
@@ -148,11 +148,12 @@ func malam() -> void:
 	potong(K + Vector3(-2.2, 1.75, 2.2), K + Vector3(.1, 1.35, -9), 46, .8); pemain.taruh(K + Vector3(-11.5, 0, 3.2), PI); geser(K + Vector3(-1.9, 1.6, .2), K + Vector3(.1, 1.35, -9), 42, 9.0)
 	Hud.gelap(0, 1.5); await ucap("ep02_08_bara")
 	gambar("hp_bara.jpg", Vector2(.62, 1.1)); await ucap("ep02_11_bara"); Hud.benda_tutup()
-	main("Keluar dari kampung lewat belakang rumah. Jangan lari"); pemain._ikut(1)
-	await sampai(K + Vector3(-11.7, 0, -24.5), 2.2); tujuan("Seberangi jalan. Mereka sedang membelakangimu")
-	await sampai(K + Vector3(0, 0, -25.9), 1.7); await sampai(K + Vector3(11.6, 0, -25.9), 1.8); tujuan("Ikuti gang sampai ujung kampung")
-	await sampai(K + Vector3(11.8, 0, -60.3), 1.5)
-	adegan(); potong(K + Vector3(10.6, 1.5, -61.3), K + Vector3(11.5, 1.45, -58.5), 42, .8); pemain.taruh(K + Vector3(11.7, 0, -59.6), PI); await jeda(.5)
+	main("Keluar lewat gapura atau pagar bolong. Jangan lari"); pemain._ikut(1)
+	# pintu keluar mana pun langsung melanjutkan cerita
+	var q: Dictionary = await keluar_lewat(Kampung.pintu(K), Rect2(K.x - 13.5, -62.2, 27, 78))
+	adegan(); Suara.efek("bukti", -10); await Hud.gelap(1, .25)
+	var pos: Vector3 = q.p + q.n * 1.9; var sisi := Vector3(-q.n.z, 0, q.n.x)
+	pemain.taruh(pos, atan2(q.n.x, q.n.z) + .25); bar.gaya = "santai"; bar.langsung(); potong(pos + q.n * 2.3 + sisi * .75 + Vector3(0, 1.5, 0), pos + Vector3(0, 1.42, 0) + sisi * .25, 42, .8); Hud.gelap(0, .5); await jeda(.5)
 	await ucap("ep02_13_bara", bar); await teks("BARA", "Tulisan di karung itu: gudang balai kota. Aku mulai dari sana.", bar); await Hud.gelap(1, 1.0)
 
 func _jl(a: Array) -> Array:

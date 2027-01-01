@@ -65,6 +65,7 @@ func _ready() -> void:
 	var s := RichTextLabel.new(); s.bbcode_enabled = true; s.fit_content = true; s.scroll_active = false; s.mouse_filter = Control.MOUSE_FILTER_IGNORE; s.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); s.offset_left = 150; s.offset_right = -150; s.offset_top = -96; s.offset_bottom = -20; s.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	s.add_theme_font_override("normal_font", _sedang); s.add_theme_font_override("bold_font", _tebal); s.add_theme_font_size_override("normal_font_size", 27); s.add_theme_font_size_override("bold_font_size", 27); s.add_theme_constant_override("outline_size", 8); s.add_theme_color_override("font_outline_color", Color(0, 0, 0, .8)); akar.add_child(s); L.teks = s
 	var jd := _label("besar", "", 40, Color.WHITE, true, akar); jd.set_anchors_and_offsets_preset(Control.PRESET_CENTER); jd.grow_horizontal = Control.GROW_DIRECTION_BOTH; jd.grow_vertical = Control.GROW_DIRECTION_BOTH; jd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; jd.modulate.a = 0
+	var pn := _kotak("penunjuk"); pn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); pn.draw.connect(_gambar_penunjuk.bind(pn)); pn.visible = false
 	_buat_judul(); _buat_foto(); _buat_benda(); _buat_pilihan(); _buat_sentuh()
 	_warna("putih", Color.WHITE); L.putih.modulate.a = 0
 	_buat_jeda(); _buat_muat()
@@ -176,6 +177,28 @@ func _process(dt: float) -> void:
 	if L.benda.visible and L.has("putaran"): L.putaran.rotate_y(dt * .8)
 	if L.kilat.visible: L.kilat.queue_redraw()
 	if sentuh and L.sentuh.visible: L.sentuh.queue_redraw()
+	L.penunjuk.visible = _main and int(Permainan.setelan.penunjuk) == 1
+	if L.penunjuk.visible: L.penunjuk.queue_redraw()
+
+## belah ketupat kuning kecil di arah tujuan; menempel di tepi layar bila tujuan di belakang
+func _gambar_penunjuk(c: Control) -> void:
+	var s := get_tree().current_scene
+	if not s is BabDasar or s.film or s.sasaran == null: return
+	var p: Vector3 = s.sasaran; var d := Vector2(p.x - s.pemain.global_position.x, p.z - s.pemain.global_position.z).length()
+	if d < 1.5: return
+	p.y += .35 if s.sasaran_aksi != "" else 1.5
+	var k: Camera3D = s.kam; var u := c.size; var tepi := Rect2(Vector2(70, 130), u - Vector2(140, 270)); var q := k.unproject_position(p)
+	var l := k.global_transform.affine_inverse() * p; var di_tepi := l.z > -.1 or not tepi.has_point(q)
+	if l.z > -.1: q = Vector2(tepi.end.x if l.x > 0 else tepi.position.x, u.y * .42)
+	elif not tepi.has_point(q) and sentuh: q.y = minf(q.y, u.y * .42)
+	q = q.clamp(tepi.position, tepi.end)
+	var w := Color(KUNING, .9); var r := 8.0
+	c.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -r - 2), q + Vector2(r + 2, 0), q + Vector2(0, r + 2), q + Vector2(-r - 2, 0)]), Color(0, 0, 0, .55))
+	c.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -r), q + Vector2(r, 0), q + Vector2(0, r), q + Vector2(-r, 0)]), w)
+	if di_tepi and absf(q.x - u.x / 2) > u.x * .3:
+		var a := signf(q.x - u.x / 2); c.draw_colored_polygon(PackedVector2Array([q + Vector2(a * 26, 0), q + Vector2(a * 15, -8), q + Vector2(a * 15, 8)]), w)
+	var t := "%d m" % roundi(d); var lb := _tebal.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	c.draw_string_outline(_tebal, q + Vector2(-lb / 2, 28), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0, 0, 0, .7)); c.draw_string(_tebal, q + Vector2(-lb / 2, 28), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, w)
 
 # ---- dialog
 func ucap(tokoh: String, isi: String, lama: float) -> void:
@@ -314,7 +337,7 @@ func pengaturan(dari_menu := true) -> void:
 	_dari_menu = dari_menu; L.jeda.visible = true
 	var v: VBoxContainer = L.jeda_isi; _kosong(v); _label("jj", "PENGATURAN", 40, Color("f4eee0"), true, v)
 	var S: Dictionary = Permainan.setelan
-	var baris := [["Grafis", "grafis", ["Rendah", "Sedang"]], ["Darah", "darah", ["Disembunyikan", "Ditahan"]], ["Kontrol sentuh", "sentuh", ["Otomatis", "Nyala", "Mati"]]]
+	var baris := [["Grafis", "grafis", ["Rendah", "Sedang"]], ["Darah", "darah", ["Disembunyikan", "Ditahan"]], ["Penunjuk arah", "penunjuk", ["Mati", "Nyala"]], ["Kontrol sentuh", "sentuh", ["Otomatis", "Nyala", "Mati"]]]
 	if not OS.has_feature("mobile"): baris.append(["Layar penuh", "layar_penuh", ["Tidak", "Ya"]])
 	for q in baris:
 		var b := tombol_menu("%s:  %s" % [q[0], q[2][int(S[q[1]])]], func(): pass, v, 560)

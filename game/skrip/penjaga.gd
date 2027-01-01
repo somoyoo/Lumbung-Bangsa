@@ -34,6 +34,8 @@ var _ulang := 0.0
 var _hilang := 0.0
 var _jam := 0.0
 var _sapu := 0.0
+var _tl := 0.0
+var _tampak := false
 static var _mk: Material
 
 static func buat(b: Node, model: String, pos: Vector3, titik: Array = [], sk := 1.04) -> Penjaga:
@@ -67,13 +69,17 @@ func depan() -> Vector3:
 func aktif() -> bool:
 	return is_inside_tree() and visible and keadaan != DIAM
 
-func _physics_process(dt: float) -> void:
+func _process(dt: float) -> void:
+	dt = minf(dt, .1)
 	if not visible or keadaan == DIAM or bab.film: return
 	_jam += dt
 	var pm: Pemain = bab.pemain
 	var ke := pm.global_position - global_position; ke.y = 0; var d := ke.length()
 	var tampak := false
-	if not buta and keadaan != SILAU and pm.terlihat_boleh: tampak = _lihat(pm, ke, d)
+	_tl -= dt
+	if not buta and keadaan != SILAU and pm.terlihat_boleh:
+		if _tl <= 0: _tl = .05; _tampak = _lihat(pm, ke, d)
+		tampak = _tampak
 	match keadaan:
 		PATROLI, CURIGA, CARI, MENOLEH:
 			if tampak:

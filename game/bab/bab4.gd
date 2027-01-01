@@ -16,7 +16,7 @@ func bagian() -> Array: return [pulang, tanpa_kabel, bu_sari, antar]
 
 func bangun() -> void:
 	bar = pemain.orang; kam.far = 62; kuat_kilat = 3.2
-	Kampung.bangun(bg, true, false)
+	Kampung.bangun(bg, true, false, 2); batas = Rect2(-13.15, -66.5, 26.3, 74); batas_teks = "Belum. Masih ada yang harus kukerjakan di sini."
 	_isi_rumah()
 	for q in [[-3.1, 1.0, -21.0, 1], [3.1, 1.0, -31.5, -1], [-3.1, 1.0, -41.6, 1], [3.1, 1.0, -52.0, -1]]:   # TV di teras, menghadap jalan
 		var x: float = q[0] + .35 * q[3]; bg.kotak(Vector3(x - .28, 0, q[2] - .42), Vector3(x + .28, .6, q[2] + .42), "7d5432", "kayu", true); bg.kotak(Vector3(x - .26, .6, q[2] - .36), Vector3(x + .26, 1.13, q[2] + .36), "3a2a22", "kayu")
@@ -60,6 +60,7 @@ func _warga() -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	if film: return
+	if ikut: _anak(minf(dt, .1))
 	# mereka diam, hanya kepalanya yang mengikuti
 	for w in penjaga:
 		if w.keadaan == Penjaga.PATROLI:
@@ -71,10 +72,6 @@ func _process(dt: float) -> void:
 		for q in penjaga: if w == null or q.global_position.distance_to(pemain.global_position) < w.global_position.distance_to(pemain.global_position): w = q
 		if w and w.global_position.distance_to(pemain.global_position) < 14:
 			w.orang.bicara = 2.5; var s := Suara.putar3d("ep08_04_monster", w, -7, 9, true); s.stream.loop = false; s.pitch_scale = randf_range(.9, 1.12); s.finished.connect(s.queue_free)
-
-func _physics_process(dt: float) -> void:
-	super(dt)
-	if ikut and not film: _anak(dt)
 
 func _terang(p: Vector3) -> bool:
 	for t in terang: if Vector2(p.x - t[0].x, p.z - t[0].z).length() < t[1]: return true
@@ -104,13 +101,15 @@ func pulang() -> void:
 	potong(Vector3(-1.2, 1.6, -54.6), Vector3(-1.9, 1.58, -56.5), 38, .5); await jeda(3.2); potong(Vector3(.8, 1.62, -46.8 + 3.2), Vector3(-.6, 1.58, -45.5), 42, .5); await jeda(3.0)
 	main("Pulang. Ambil barang Ayah. Jangan lari")
 	await jeda(1.0); teks("BARA", "Selama aku berjalan, mereka diam.")
-	await sampai(Vector3(-.4, 0, -26), 3.0); ucap("ep07_04_bara"); await sampai(Vector3(-2.6, 0, -13.2), 2.6)
-	if Permainan.tanda.get("sandal", false): teks("BARA", "Rumah Pak Darmo. Aku sudah menemukan sandalnya.")
-	else: teks("BARA", "Rumah Pak Darmo kosong. Pintunya terbuka.")
-	await sampai(Vector3(-4.8, 0, -4.4), 1.5); tujuan("Masuk ke rumah. Cari barang Ayah di dekat kardus")
+	await lewat([Vector3(-.4, 0, -26), Vector3(-1.6, 0, -13.2), Vector3(-2.4, 0, -5.2), Vector3(-4.8, 0, -4.4)], 1.7, {0: func(): ucap("ep07_04_bara"), 1: func(): _rumah_darmo()})
+	tujuan("Masuk ke rumah. Cari barang Ayah di dekat kardus")
 	var p := periksa(Vector3(-5.7, .68, 3.25), "Barang Ayah", Callable(), true); lihat(Vector3(-3.2, 1.3, 3.0), "Kamar Lintang", "", "Posternya masih di sana. Kasurnya masih rapi.", 2.0); lihat(Vector3(-7.4, .9, .5), "Meja makan", "", "Dua piring. Tidak jadi dipakai.")
 	await tunggu(p)
 	adegan(); bar.gaya = "berlutut"; pemain.taruh(Vector3(-5.5, 0, 2.5), -.25); bar.langsung(); potong(Vector3(-4.3, 1.15, 3.35), Vector3(-5.45, .85, 2.75), 44, .6); await jeda(.6); await teks("BARA", "Buku catatan Ayah. Dia menulis soal pabrik beras. Sepuluh tahun lalu.", bar); Suara.efek("kertas", -2); await teks("BARA", "Halaman terakhirnya disobek.", bar); bar.gaya = "santai"
+
+func _rumah_darmo() -> void:
+	if Permainan.tanda.get("sandal", false): teks("BARA", "Rumah Pak Darmo. Aku sudah menemukan sandalnya.")
+	else: teks("BARA", "Rumah Pak Darmo kosong. Pintunya terbuka.")
 
 func tanpa_kabel() -> void:
 	_mulai("m_gelap"); for l in layar: l.mode = 1
@@ -148,12 +147,15 @@ func antar() -> void:
 	# sekarang mereka menutup jalan utama: harus lewat gang
 	var n := 0
 	for q in [[-1.2, -17.0], [-.2, -17.6], [.8, -17.1], [1.7, -17.8]]: penjaga[n + 2].global_position = Vector3(q[0], 0, q[1]); penjaga[n + 2].rumah = Vector3(q[0], 0, q[1]); penjaga[n + 2].sudut_awal = 0; n += 1
-	main("Bawa anak itu keluar kampung. Dia berjalan pelan dan takut gelap")
+	batas_teks = "Tunggu. Dia tertinggal."
+	main("Antar anak itu keluar lewat gapura atau pagar bolong")
 	Hud.besar("Di tempat gelap dia hanya mau jalan kalau kamu dekat", 24, 4.5)
-	await sampai(Vector3(0, 0, -11.5), 2.0); await sampai(Vector3(6.5, 0, -15.6), 1.5); tujuan("Lewat gang belakang. Tetap dekat dengannya")
-	await sampai(Vector3(11.7, 0, -25.8), 2.0); ucap("ep08_13_bara"); await sampai(Vector3(11.6, 0, -40.0), 2.0); await sampai(Vector3(11.6, 0, -47.0), 2.0); tujuan("Gapura sudah dekat. Jangan lari")
-	await sampai(Vector3(6.5, 0, -56.4), 2.0); await sampai(Vector3(0, 0, -60.5), 1.6)
-	while anak.global_position.distance_to(pemain.global_position) > 3.0: sasaran = anak.global_position; await get_tree().physics_frame
+	get_tree().create_timer(14.0).timeout.connect(func(): if ikut and not film: ucap("ep08_13_bara"))
+	while true:
+		await keluar_lewat(Kampung.pintu(Vector3.ZERO, 2), Rect2(-13.5, -62.2, 27, 78))
+		if anak.global_position.distance_to(pemain.global_position) < 3.2: break
+		mentok(); sasaran = anak.global_position
+		while anak.global_position.distance_to(pemain.global_position) > 3.0: sasaran = anak.global_position; await get_tree().physics_frame
 	sasaran = null; ikut = false; teman = null; adegan(); pemain.laju_kali = 1; await Hud.gelap(1, .4); pemain.taruh(Vector3(.5, 0, -65.2), PI - .5); bar.gaya = "berlutut"; bar.langsung(); anak.position = Vector3(.2, 0, -66.0); anak.rotation.y = .35; anak.gaya = "santai"; anak.takut = .3; anak.langsung(); pemain.senter_nyala = false
 	bg.lampu(Vector3(-.9, 1.9, -64.9), "ffd9a8", 1.1, 4.5); potong(Vector3(-1.5, 1.05, -65.1), Vector3(.35, .80, -65.6), 42, .6); Hud.gelap(0, .8); Suara.musik("m_lintang", -7)
 	await teks("BARA", "Rumah bibimu di seberang rel, kan? Lampunya kelihatan dari sini.", bar); await teks("ANAK", "Kakak tidak ikut?", anak); await teks("BARA", "Aku harus jemput adikku dulu.", bar)

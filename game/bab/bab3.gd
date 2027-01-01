@@ -194,9 +194,7 @@ func kejaran() -> void:
 	_garuda([[Vector3(5.6, 0, -21.3), []], [Vector3(4.2, 0, -20.6), []]]); pemain.taruh(Vector3(11.2, 0, -22.9), PI / 2); bar.langsung()
 	Suara.musik("m_kejar", -4); main("LARI!"); for g in gar: g.kejar(g == gar[0]); g.v_kejar = 3.75 if g == gar[0] else 3.55
 	ucap("ep06_11_bara"); uji_lari = true
-	await sampai(Vector3(14, 0, -18), 2.2); await sampai(Vector3(14, 0, 6.4), 2.0); tujuan("Jangan berhenti. Lantainya licin"); ucap("ep06_12_bara")
-	await sampai(Vector3(18, 0, 6.2), 2.0); await sampai(Vector3(18, 0, -22.9), 2.0); tujuan("Pintu keluar di ujung lorong")
-	await sampai(Vector3(22, 0, -22.9), 2.0); await sampai(Vector3(22, 0, 10.8), 1.6)
+	await lewat([Vector3(14, 0, -18), Vector3(14, 0, 6.4), Vector3(18, 0, 6.2), Vector3(18, 0, -22.9), Vector3(22, 0, -22.9), Vector3(22, 0, 10.8)], 2.0, {1: func(): tujuan("Jangan berhenti. Lantainya licin"); ucap("ep06_12_bara"), 3: func(): tujuan("Pintu keluar di ujung lorong")})
 	uji_lari = false; adegan(); _garuda([]); pemain.licin = false; await Hud.gelap(1, .2); Hud.luka(0, .2); _luar(true); Suara.musik("")
 	pemain.taruh(Vector3(-9.5, 0, 27.0), .5); pemain.senter_nyala = false; bar.gaya = "jongkok"; bar.takut = .6; bar.langsung(); bg.lampu(Vector3(-8.2, 1.9, 28.6), "9ab8f0", 1.3, 4.5)
 	potong(Vector3(-8.3, 1.15, 28.9), Vector3(-9.5, .95, 27.0), 40, .7); Hud.gelap(0, 1.0); geser(Vector3(-8.7, 1.08, 28.3), Vector3(-9.5, .98, 27.0), 36, 7); await jeda(1.0); await ucap("ep06_13_bara", bar); await jeda(.6); await Hud.gelap(1, 1.2)

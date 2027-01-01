@@ -33,12 +33,12 @@ Kalimat ini tampil sebagai teks saja di game. Kalau nanti direkam, kirim satu be
 |---|---|---|
 | BARA | Tidak mempan. Mereka tidak berkedip. | cerita |
 | BARA | Selama aku berjalan, mereka diam. | cerita |
-| BARA | Rumah Pak Darmo. Aku sudah menemukan sandalnya. | cerita |
-| BARA | Rumah Pak Darmo kosong. Pintunya terbuka. | cerita |
 | BARA | Posternya masih di sana. Kasurnya masih rapi. | saat memeriksa: Kamar Lintang |
 | BARA | Dua piring. Tidak jadi dipakai. | saat memeriksa: Meja makan |
 | BARA | Buku catatan Ayah. Dia menulis soal pabrik beras. Sepuluh tahun lalu. | cerita |
 | BARA | Halaman terakhirnya disobek. | cerita |
+| BARA | Rumah Pak Darmo. Aku sudah menemukan sandalnya. | cerita |
+| BARA | Rumah Pak Darmo kosong. Pintunya terbuka. | cerita |
 | BARA | Catnya merah. Baunya bukan cat. | saat memeriksa: Ember cat |
 | BARA | Itu suara anak Bu Sari. | cerita |
 | BARA | Jangan dimakan. Ikut Kakak. Pelan-pelan. | cerita |
@@ -47,6 +47,8 @@ Kalimat ini tampil sebagai teks saja di game. Kalau nanti direkam, kirim satu be
 | BARA | Rumah bibimu di seberang rel, kan? Lampunya kelihatan dari sini. | cerita |
 | ANAK | Kakak tidak ikut? | cerita |
 | BARA | Aku harus jemput adikku dulu. | cerita |
+| BARA | Belum. Masih ada yang harus kukerjakan di sini. | keluar kampung terlalu dini |
+| BARA | Tunggu. Dia tertinggal. | keluar kampung terlalu dini |
 
 ## Bab5
 
@@ -77,4 +79,4 @@ Kalimat ini tampil sebagai teks saja di game. Kalau nanti direkam, kirim satu be
 | BARA | Dia masih hidup. | cerita |
 | LINTANG | Kakakku pasti datang. | cerita |
 
-Jumlah: 40 kalimat.
+Jumlah: 42 kalimat.

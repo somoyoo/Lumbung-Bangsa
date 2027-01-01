@@ -9,7 +9,7 @@ const NAMA_BAB := ["Nasi Kotak Gratis", "Surat Sukarela", "Gudang Sepatu", "Dapu
 const NAMA_BUKTI := ["Cincin di dalam nasi", "Karung kantor polisi", "Sepatu Lintang", "Sandal Pak Darmo", "Truk tanpa pelat", "Dua kata di lengan", "TV yang menyala tanpa kabel", "Sisa nasi Bu Sari", "Papan nama Rina", "Kuburan tanpa nama", "Foto Sangkala", "Daftar muatan"]
 
 ## Tingkat darah. 0 = disembunyikan, 1 = ditahan (bawaan). Ubah di sini atau di menu Pengaturan.
-var setelan := {"grafis": 1, "darah": 1, "suara": 0.9, "musik": 0.7, "tetikus": 1.0, "sentuh": 0, "layar_penuh": 1}
+var setelan := {"grafis": 1, "darah": 1, "suara": 0.9, "musik": 0.7, "tetikus": 1.0, "sentuh": 0, "layar_penuh": 1, "penunjuk": 1}
 var bab := 0
 var bagian := 0
 var kilat := 3
@@ -36,7 +36,7 @@ func _enter_tree() -> void:
 		setelan.grafis = 0
 
 func _ready() -> void:
-	terapkan()
+	terapkan(); get_window().size_changed.connect(terapkan_skala)
 	# penguji otomatis, hanya bila dijalankan dengan: godot -- uji
 	if mode_uji and ResourceLoader.exists("res://uji/bot.gd"): add_child(load("res://uji/bot.gd").new())
 
@@ -78,9 +78,15 @@ func muat() -> bool:
 	for i in 12: bukti[i] = bool(b[i]) if i < b.size() else false
 	return true
 
+func terapkan_skala() -> void:
+	var v := get_viewport()
+	# gambar 3D paling tinggi 518 titik (Rendah) atau 720 titik (Sedang), walau layar HP lebih rapat
+	var tg := float(DisplayServer.window_get_size().y) if DisplayServer.get_name() != "headless" else 720.0
+	v.scaling_3d_scale = clampf((518.0 if int(setelan.grafis) == 0 else 720.0) / maxf(tg, 1.0), .25, 1.0)
+
 func terapkan() -> void:
 	var v := get_viewport()
-	v.scaling_3d_scale = 0.72 if int(setelan.grafis) == 0 else 1.0
+	terapkan_skala()
 	v.positional_shadow_atlas_size = 1024 if int(setelan.grafis) == 0 else 2048
 	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless" and not mode_uji and not "layar" in OS.get_cmdline_user_args():
 		var m := DisplayServer.WINDOW_MODE_FULLSCREEN if int(setelan.layar_penuh) == 1 else DisplayServer.WINDOW_MODE_WINDOWED

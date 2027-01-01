@@ -4,8 +4,19 @@ extends RefCounted
 ## Kiri: rumah Bara (z -3..4), rumah Pak Darmo (z -14..-7), lalu rumah lain. Kanan: rumah Bu Sari (z -14..-7).
 
 const PANJANG := 60.0
+## jalan keluar kampung: p = titik, n = arah ke luar
+const GAPURA := {"p": Vector3(0, 0, -61.4), "r": 2.3, "n": Vector3(0, 0, -1)}
+const LUBANG := [
+	{"p": Vector3(13.0, 0, -60.1), "r": 1.6, "n": Vector3(1, 0, 0)},
+	{"p": Vector3(-13.0, 0, -50.0), "r": 1.6, "n": Vector3(-1, 0, 0)},
+	{"p": Vector3(-13.0, 0, -26.4), "r": 1.6, "n": Vector3(-1, 0, 0)}]   ## ujung gang belakang rumah Bara (hanya Bab 1)
 
-static func bangun(b: Bangun, terbuka := false, sumbat := true) -> Dictionary:
+static func pintu(k: Vector3, n_lubang := 3) -> Array:
+	var d := []
+	for q in [GAPURA] + LUBANG.slice(0, n_lubang): d.append({"p": q.p + k, "r": q.r, "n": q.n})
+	return d
+
+static func bangun(b: Bangun, terbuka := false, sumbat := true, n_lubang := 3) -> Dictionary:
 	b.PETAK = 15.0
 	b.kotak(Vector3(-22, -.2, -72), Vector3(22, 0, 16), "75685a", "tanah", true); b.kotak(Vector3(-1.7, 0, -66), Vector3(1.7, .015, 12), "8c8880", "aspal")
 	var r := Rumah.bangun(b, Vector3(-6.5, 0, 0), false)
@@ -22,7 +33,11 @@ static func bangun(b: Bangun, terbuka := false, sumbat := true) -> Dictionary:
 	else: Alat.gubuk(b, 3.2, -14.2, 10.0, -7.2, "b7c0a8", ["-x", "+x"]); Alat.pintu_hias(b, 3.2, -10.7, "-x")
 	for i in 4: var z := -17.0 - i * 10.2; Alat.gubuk(b, 3.2, z - 7.4, 10.0, z, C[(i + 4) % 6], ["-x", "+x", "-z"] if i % 2 else ["-x", "+z"]); Alat.pintu_hias(b, 3.2, z - 3.7, "-x")
 	# pagar belakang, ujung kampung
-	Alat.pagar_bambu(b, -13.4, 8, -13.4, -62); Alat.pagar_bambu(b, 13.4, 8, 13.4, -58.2); Alat.pagar_bambu(b, -13.4, 8, 13.4, 8, 2.2); Alat.pagar_bambu(b, -13.4, -62, -2.4, -62); Alat.pagar_bambu(b, 2.4, -62, 13.4, -62)
+	var z0 := 8.0
+	for q in [LUBANG[2], LUBANG[1]].slice(3 - n_lubang): Alat.pagar_bambu(b, -13.4, z0, -13.4, q.p.z + .95); z0 = q.p.z - .95
+	Alat.pagar_bambu(b, -13.4, z0, -13.4, -62)
+	for q in LUBANG.slice(0, n_lubang): _bolong(b, q.p.x + signf(q.p.x) * .4, q.p.z, 1.9 if q.p.x > 0 else .95)
+	Alat.pagar_bambu(b, 13.4, 8, 13.4, -58.2); Alat.pagar_bambu(b, -13.4, 8, 13.4, 8, 2.2); Alat.pagar_bambu(b, -13.4, -62, -2.4, -62); Alat.pagar_bambu(b, 2.4, -62, 13.4, -62)
 	if sumbat:
 		Alat.pagar_bambu(b, -13.4, -28.6, -10.0, -28.6, 2.1); Alat.pagar_bambu(b, 10.0, -22.5, 13.4, -22.5, 2.1)
 	# gapura
@@ -39,6 +54,19 @@ static func bangun(b: Bangun, terbuka := false, sumbat := true) -> Dictionary:
 	for q in [[2.2, -36.0], [-2.3, -16.0], [2.3, 2.4]]: b.silinder(Vector3(q[0], 0, q[1]), Vector3(q[0], .55, q[1]), .24, .30, "8a4f34", "polos", 12); b.solid(AABB(Vector3(q[0] - .28, 0, q[1] - .28), Vector3(.56, .6, .56)))
 	b.papan("dicari.jpg", Vector3(-3.13, 1.55, -19.0), Vector2(.55, .77), PI / 2); b.papan("bapak.jpg", Vector3(3.13, 1.7, -33.6), Vector2(.7, .9), -PI / 2); b.papan("dicari.jpg", Vector3(3.13, 1.55, -2.7), Vector2(.55, .77), -PI / 2)
 	return r
+
+## pagar jebol: bambu patah di tepi, bambu rebah di tanah, kain merah, dan lentera kuning
+static func _bolong(b: Bangun, x: float, z: float, l: float) -> void:
+	var s := signf(x); var c := Color("8a7448")
+	for d in [-1.0, 1.0]:
+		for i in 4:
+			var zz: float = z + d * (l - .06 - i * .13); var h := .95 - i * .22 + .1 * b.acak()
+			b.silinder(Vector3(x, 0, zz), Vector3(x + s * (.05 + .12 * i), h, zz - d * .05 * i), .04, .035, c.darkened(.25 * b.acak()), "kayu", 6)
+		b.silinder(Vector3(x, 0, z + d * (l + .04)), Vector3(x, 2.35, z + d * (l + .04)), .06, .05, "5e4a2c", "kayu", 7)
+	for i in 5: b.silinder(Vector3(x + s * (.25 + .28 * i), .04, z - l * .7 + .2 * b.acak()), Vector3(x + s * (.45 + .25 * i), .06, z + l * .7 - .3 * b.acak()), .035, .035, c.darkened(.35 * b.acak()), "kayu", 6)
+	b.silinder(Vector3(x, 2.25, z + l), Vector3(x - s * .35, 2.25, z + l), .02, .02, "3a2a1c", "kayu", 5)
+	b.kotak(Vector3(x - s * .33 - .07, 1.90, z + l - .07), Vector3(x - s * .33 + .07, 2.12, z + l + .07), "ffcf5a", "nyala"); b.kotak(Vector3(x - s * .33 - .09, 2.12, z + l - .09), Vector3(x - s * .33 + .09, 2.16, z + l + .09), "3a3a3a", "baja")
+	b.kotak(Vector3(x - .02, 1.25, z - l - .16), Vector3(x + .02, 1.95, z - l - .02), "a8281e", "kayu")
 
 static func _kayu(b: Bangun, x: float, z: float) -> void:
 	for j in 4: for i in 5 - j: b.silinder(Vector3(x - .40 + i * .2 + j * .1, .10 + j * .17, z - .65), Vector3(x - .40 + i * .2 + j * .1, .10 + j * .17, z + .65), .10, .095, Color("8a6a48").darkened(.3 * b.acak()), "kayu", 7)
